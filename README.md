@@ -17,7 +17,8 @@
 #
 
 ## Принципиальная схема БД
-<img width="564" height="799" alt="изображение" src="https://github.com/user-attachments/assets/3a5d59dd-0396-4573-b854-9f15c82d3edd" />
+<img width="764" height="654" alt="изображение" src="https://github.com/user-attachments/assets/c333a9dc-2eb2-4eec-8276-dcda409ca206" />
+
 
 
 1) Адрес заказа разбит на фрагменты для соблюдения условий 1НФ. Атрибут streetaddress - содержит в себе как название улицы, так и номер дома, корпуса, квартиры.
