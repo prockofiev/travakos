@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"golang.org/x/crypto/bcrypt"
@@ -40,7 +41,11 @@ func UserDataIsValid(user *RegisterRequest) bool {
 func (h *UserHandler) RouteUsersHandler(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
-		h.GetUsers(w, r)
+		if r.URL.Path == "/users" {
+			h.GetUsers(w, r)
+		} else {
+			h.GetUserByID(w, r)
+		}
 	case http.MethodPost:
 		h.Create(w, r)
 	default:
@@ -107,4 +112,32 @@ func (h *UserHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusCreated)
 
 	json.NewEncoder(w).Encode(users)
+}
+
+func (h *UserHandler) GetUserByID(w http.ResponseWriter, r *http.Request) {
+	trimmed := strings.TrimPrefix(r.URL.Path, "/users/")
+	idStr := strings.Trim(trimmed, "/")
+
+	if idStr == "" || strings.Contains(idStr, "/") {
+		http.NotFound(w, r)
+		return
+	}
+
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, "ID должен быть числом", http.StatusBadRequest)
+		return
+	}
+
+	user, err := h.users.GetUserByID(r.Context(), id)
+
+	if err != nil {
+		http.Error(w, "Ошибка получения пользователя", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(http.StatusCreated)
+
+	json.NewEncoder(w).Encode(user)
 }

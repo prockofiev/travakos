@@ -67,3 +67,16 @@ func (r *UserRepository) GetUsers(ctx context.Context) ([]User, error) {
 	}
 	return users, nil
 }
+
+func (r *UserRepository) GetUserByID(ctx context.Context, id int) (User, error) {
+
+	row := r.db.QueryRow(ctx, `SELECT user_id, last_name, first_name, COALESCE(middle_name, ''), phone, email, role FROM users WHERE user_id = $1`, id)
+
+	var user User
+	err := row.Scan(&user.UserID, &user.LastName, &user.FirstName, &user.MiddleName, &user.Phone, &user.Email, &user.Role)
+	if err != nil {
+		return User{}, fmt.Errorf("Ошибка чтения пользователя: %w", err)
+	}
+
+	return user, nil
+}
