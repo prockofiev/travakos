@@ -40,7 +40,7 @@ func main() {
 	http.HandleFunc("/", home)
 	http.HandleFunc("/about", about)
 	http.HandleFunc("/users", userHandler.RouteUsersHandler)
-	http.HandleFunc("/users/", userHandler.GetUserByID)
+	http.HandleFunc("/users/", userHandler.RouteUsersHandler)
 
 	err = http.ListenAndServe(":8080", nil)
 	if err != nil {

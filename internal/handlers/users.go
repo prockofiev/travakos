@@ -41,13 +41,17 @@ func UserDataIsValid(user *RegisterRequest) bool {
 func (h *UserHandler) RouteUsersHandler(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
-		if r.URL.Path == "/users" {
+		if r.URL.Path == "/users" || r.URL.Path == "/users/" {
 			h.GetUsers(w, r)
 		} else {
 			h.GetUserByID(w, r)
 		}
 	case http.MethodPost:
-		h.Create(w, r)
+		if r.URL.Path == "/users" || r.URL.Path == "/users/" {
+			h.Create(w, r)
+		} else {
+			h.DeleteUserByID(w, r)
+		}
 	default:
 		w.Header().Set("Allow", "GET, POST")
 		http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
@@ -140,4 +144,32 @@ func (h *UserHandler) GetUserByID(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusCreated)
 
 	json.NewEncoder(w).Encode(user)
+}
+
+func (h *UserHandler) DeleteUserByID(w http.ResponseWriter, r *http.Request) {
+	trimmed := strings.TrimPrefix(r.URL.Path, "/users/")
+	idStr := strings.Trim(trimmed, "/")
+
+	if idStr == "" || strings.Contains(idStr, "/") {
+		http.NotFound(w, r)
+		return
+	}
+
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, "ID должен быть числом", http.StatusBadRequest)
+		return
+	}
+
+	err = h.users.DeleteUserByID(r.Context(), id)
+
+	if err != nil {
+		http.Error(w, "Не удалось удалить пользователя", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(http.StatusOK)
+
+	w.Write([]byte("Пользователь успешно удалён"))
 }

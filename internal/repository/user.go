@@ -80,3 +80,12 @@ func (r *UserRepository) GetUserByID(ctx context.Context, id int) (User, error) 
 
 	return user, nil
 }
+
+func (r *UserRepository) DeleteUserByID(ctx context.Context, id int) error {
+	_, err := r.db.Exec(ctx, `DELETE FROM users WHERE user_id = $1`, id)
+	if err != nil {
+		return fmt.Errorf("Не удалось удалить пользователя: %w", err)
+	}
+
+	return nil
+}
