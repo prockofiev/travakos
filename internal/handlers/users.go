@@ -38,26 +38,6 @@ func UserDataIsValid(user *RegisterRequest) bool {
 	return false
 }
 
-func (h *UserHandler) RouteUsersHandler(w http.ResponseWriter, r *http.Request) {
-	switch r.Method {
-	case http.MethodGet:
-		if r.URL.Path == "/users" || r.URL.Path == "/users/" {
-			h.GetUsers(w, r)
-		} else {
-			h.GetUserByID(w, r)
-		}
-	case http.MethodPost:
-		h.Create(w, r)
-	case http.MethodDelete:
-		h.DeleteUserByID(w, r)
-	case http.MethodPatch:
-		h.PatchUserByID(w, r)
-	default:
-		w.Header().Set("Allow", "GET, POST")
-		http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
-	}
-}
-
 func (h *UserHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var newUser RegisterRequest
 
@@ -119,17 +99,10 @@ func (h *UserHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *UserHandler) GetUserByID(w http.ResponseWriter, r *http.Request) {
-	trimmed := strings.TrimPrefix(r.URL.Path, "/users/")
-	idStr := strings.Trim(trimmed, "/")
-
-	if idStr == "" || strings.Contains(idStr, "/") {
-		http.NotFound(w, r)
-		return
-	}
-
+	idStr := r.PathValue("id")
 	id, err := strconv.Atoi(idStr)
-	if err != nil {
-		http.Error(w, "ID должен быть числом", http.StatusBadRequest)
+	if err != nil || id <= 0 {
+		http.Error(w, "ID должен быть положительным числом", http.StatusBadRequest)
 		return
 	}
 
@@ -147,17 +120,10 @@ func (h *UserHandler) GetUserByID(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *UserHandler) DeleteUserByID(w http.ResponseWriter, r *http.Request) {
-	trimmed := strings.TrimPrefix(r.URL.Path, "/users/")
-	idStr := strings.Trim(trimmed, "/")
-
-	if idStr == "" || strings.Contains(idStr, "/") {
-		http.NotFound(w, r)
-		return
-	}
-
+	idStr := r.PathValue("id")
 	id, err := strconv.Atoi(idStr)
-	if err != nil {
-		http.Error(w, "ID должен быть числом", http.StatusBadRequest)
+	if err != nil || id <= 0 {
+		http.Error(w, "ID должен быть положительным числом", http.StatusBadRequest)
 		return
 	}
 
@@ -175,17 +141,10 @@ func (h *UserHandler) DeleteUserByID(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *UserHandler) PatchUserByID(w http.ResponseWriter, r *http.Request) {
-	trimmed := strings.TrimPrefix(r.URL.Path, "/users/")
-	idStr := strings.Trim(trimmed, "/")
-
-	if idStr == "" || strings.Contains(idStr, "/") {
-		http.NotFound(w, r)
-		return
-	}
-
+	idStr := r.PathValue("id")
 	id, err := strconv.Atoi(idStr)
-	if err != nil {
-		http.Error(w, "ID должен быть числом", http.StatusBadRequest)
+	if err != nil || id <= 0 {
+		http.Error(w, "ID должен быть положительным числом", http.StatusBadRequest)
 		return
 	}
 

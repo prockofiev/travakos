@@ -39,8 +39,12 @@ func main() {
 
 	http.HandleFunc("/", home)
 	http.HandleFunc("/about", about)
-	http.HandleFunc("/users", userHandler.RouteUsersHandler)
-	http.HandleFunc("/users/", userHandler.RouteUsersHandler)
+
+	http.HandleFunc("GET /users", userHandler.GetUsers)
+	http.HandleFunc("POST /users", userHandler.Create)
+	http.HandleFunc("GET /users/{id}", userHandler.GetUserByID)
+	http.HandleFunc("DELETE /users/{id}", userHandler.DeleteUserByID)
+	http.HandleFunc("PATCH /users/{id}", userHandler.PatchUserByID)
 
 	err = http.ListenAndServe(":8080", nil)
 	if err != nil {
