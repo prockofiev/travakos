@@ -47,11 +47,11 @@ func (h *UserHandler) RouteUsersHandler(w http.ResponseWriter, r *http.Request) 
 			h.GetUserByID(w, r)
 		}
 	case http.MethodPost:
-		if r.URL.Path == "/users" || r.URL.Path == "/users/" {
-			h.Create(w, r)
-		} else {
-			h.DeleteUserByID(w, r)
-		}
+		h.Create(w, r)
+	case http.MethodDelete:
+		h.DeleteUserByID(w, r)
+	case http.MethodPatch:
+		h.PatchUserByID(w, r)
 	default:
 		w.Header().Set("Allow", "GET, POST")
 		http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
@@ -172,4 +172,40 @@ func (h *UserHandler) DeleteUserByID(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 
 	w.Write([]byte("Пользователь успешно удалён"))
+}
+
+func (h *UserHandler) PatchUserByID(w http.ResponseWriter, r *http.Request) {
+	trimmed := strings.TrimPrefix(r.URL.Path, "/users/")
+	idStr := strings.Trim(trimmed, "/")
+
+	if idStr == "" || strings.Contains(idStr, "/") {
+		http.NotFound(w, r)
+		return
+	}
+
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, "ID должен быть числом", http.StatusBadRequest)
+		return
+	}
+
+	var input repository.UpdateUserInput
+
+	err = json.NewDecoder(r.Body).Decode(&input)
+	if err != nil {
+		http.Error(w, "Некорректные данные пользователя", http.StatusBadRequest)
+		return
+	}
+
+	err = h.users.PatchUserByID(r.Context(), id, input)
+
+	if err != nil {
+		http.Error(w, "Не удалось обновить данные пользователя", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(http.StatusOK)
+
+	w.Write([]byte("Данные пользователя обновлены"))
 }

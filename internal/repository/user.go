@@ -8,14 +8,14 @@ import (
 )
 
 type User struct {
-	UserID       int64
-	LastName     string
-	FirstName    string
-	MiddleName   string
-	Phone        string
-	Email        string
-	HashPassword string
-	Role         int16
+	UserID       int64  `json:"user_id"`
+	LastName     string `json:"last_name"`
+	FirstName    string `json:"first_name"`
+	MiddleName   string `json:"middle_name"`
+	Phone        string `json:"phone"`
+	Email        string `json:"email"`
+	HashPassword string `json:"hash_password"`
+	Role         int16  `json:"role"`
 }
 
 type UserRepository struct {
@@ -85,6 +85,26 @@ func (r *UserRepository) DeleteUserByID(ctx context.Context, id int) error {
 	_, err := r.db.Exec(ctx, `DELETE FROM users WHERE user_id = $1`, id)
 	if err != nil {
 		return fmt.Errorf("Не удалось удалить пользователя: %w", err)
+	}
+
+	return nil
+}
+
+type UpdateUserInput struct {
+	LastName     *string `json:"last_name"`
+	FirstName    *string `json:"first_name"`
+	MiddleName   *string `json:"middle_name"`
+	Phone        *string `json:"phone"`
+	Email        *string `json:"email"`
+	HashPassowrd *string `json:"hash_password"`
+	Role         *int16  `json:"role"`
+}
+
+func (r *UserRepository) PatchUserByID(ctx context.Context, userID int, input UpdateUserInput) error {
+	_, err := r.db.Exec(ctx, `UPDATE users SET last_name = COALESCE($1, last_name), first_name = COALESCE($2, first_name), middle_name = COALESCE($3, middle_name), phone = COALESCE($4, phone), email = COALESCE($5, email), role = COALESCE($6, role) WHERE user_id = $7`,
+		input.LastName, input.FirstName, input.MiddleName, input.Phone, input.Email, input.Role, userID)
+	if err != nil {
+		return fmt.Errorf("Ошибка обновления данных пользователя: %w", err)
 	}
 
 	return nil
