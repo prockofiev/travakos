@@ -18,7 +18,7 @@ type User struct {
 }
 
 func UserDataIsValid(user *User) bool {
-	if user.FirstName != "" && user.LastName != "" && user.MiddleName != "" && len(user.Phone) == 11 && strings.Contains(user.Email, "@") && user.Password != "" && (user.Role == 1 || user.Role == 2) {
+	if user.FirstName != "" && user.LastName != "" && len(user.Phone) == 11 && strings.Contains(user.Email, "@") && user.Password != "" && (user.Role == 1 || user.Role == 2 || user.Role == 3) {
 		return true
 	}
 	return false
