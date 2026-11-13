@@ -37,14 +37,19 @@ func UserDataIsValid(user *RegisterRequest) bool {
 	return false
 }
 
-func (h *UserHandler) Create(w http.ResponseWriter, r *http.Request) {
-
-	if r.Method != http.MethodPost {
-		w.Header().Set("Allow", http.MethodPost)
+func (h *UserHandler) RouteUsersHandler(w http.ResponseWriter, r *http.Request) {
+	switch r.Method {
+	case http.MethodGet:
+		h.GetUsers(w, r)
+	case http.MethodPost:
+		h.Create(w, r)
+	default:
+		w.Header().Set("Allow", "GET, POST")
 		http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
-		return
 	}
+}
 
+func (h *UserHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var newUser RegisterRequest
 
 	err := json.NewDecoder(r.Body).Decode(&newUser)
@@ -88,4 +93,18 @@ func (h *UserHandler) Create(w http.ResponseWriter, r *http.Request) {
 		"user_id": userID,
 		"message": "Пользователь успешно создан",
 	})
+}
+
+func (h *UserHandler) GetUsers(w http.ResponseWriter, r *http.Request) {
+	users, err := h.users.GetUsers(r.Context())
+
+	if err != nil {
+		http.Error(w, "Ошибка получения списка пользователей", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(http.StatusCreated)
+
+	json.NewEncoder(w).Encode(users)
 }

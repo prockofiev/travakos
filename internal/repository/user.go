@@ -44,3 +44,26 @@ func (r *UserRepository) CreateUser(ctx context.Context, user User) (int64, erro
 
 	return userID, nil
 }
+
+func (r *UserRepository) GetUsers(ctx context.Context) ([]User, error) {
+
+	rows, err := r.db.Query(ctx, `SELECT user_id, last_name, first_name, COALESCE(middle_name, ''), phone, email, role FROM users ORDER BY user_id`)
+
+	if err != nil {
+		return nil, fmt.Errorf("Ошибка получения пользователей: %w", err)
+	}
+	defer rows.Close()
+
+	users := make([]User, 0)
+
+	for rows.Next() {
+		var user User
+		err := rows.Scan(&user.UserID, &user.LastName, &user.FirstName, &user.MiddleName, &user.Phone, &user.Email, &user.Role)
+		if err != nil {
+			return nil, fmt.Errorf("Ошибка чтения пользователя: %w", err)
+		}
+
+		users = append(users, user)
+	}
+	return users, nil
+}
