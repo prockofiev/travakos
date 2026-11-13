@@ -1,10 +1,15 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
+	"travakos/internal/database"
+
+	"github.com/joho/godotenv"
 )
 
 type User struct {
@@ -25,11 +30,32 @@ func UserDataIsValid(user *User) bool {
 }
 
 func main() {
+	if err := godotenv.Load(); err != nil {
+		fmt.Println("Файл .env не найден, используются системные переменные")
+	}
+
+	dbURL := os.Getenv("DATABASE_URL")
+	if dbURL == "" {
+		fmt.Println("Не задана переменная DATABASE_URL")
+		return
+	}
+
+	pool, err := database.Connect(context.Background(), dbURL)
+
+	if err != nil {
+		fmt.Println("Ошибка подключения к БД:", err)
+		return
+	}
+
+	defer pool.Close()
+
+	fmt.Println("Подключение к PostgreSQL успешно!")
+
 	http.HandleFunc("/", home)
 	http.HandleFunc("/about", about)
 	http.HandleFunc("/user", user)
 
-	err := http.ListenAndServe(":8080", nil)
+	err = http.ListenAndServe(":8080", nil)
 	if err != nil {
 		fmt.Println("При запуске сервера произошла ошибка:", err)
 	}
