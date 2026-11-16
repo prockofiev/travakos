@@ -7,6 +7,7 @@ import (
 	"os"
 	"travakos/internal/database"
 	"travakos/internal/handlers"
+	"travakos/internal/middleware"
 	"travakos/internal/repository"
 
 	"github.com/joho/godotenv"
@@ -54,11 +55,12 @@ func main() {
 	http.HandleFunc("POST /auth/refresh", authHandler.Refresh)
 	http.HandleFunc("POST /auth/logout", authHandler.Logout)
 
-	http.HandleFunc("GET /users", userHandler.GetUsers)
-	http.HandleFunc("POST /users", userHandler.Create)
-	http.HandleFunc("GET /users/{id}", userHandler.GetUserByID)
-	http.HandleFunc("DELETE /users/{id}", userHandler.DeleteUserByID)
-	http.HandleFunc("PATCH /users/{id}", userHandler.PatchUserByID)
+	http.HandleFunc("GET /users", middleware.RequireRole(3)(userHandler.GetUsers))
+	http.HandleFunc("POST /users", middleware.RequireRole(3)(userHandler.Create))
+
+	http.HandleFunc("GET /users/{id}", middleware.RequireRole(1, 2, 3)(userHandler.GetUserByID))
+	http.HandleFunc("PATCH /users/{id}", middleware.RequireRole(1, 2, 3)(userHandler.PatchUserByID))
+	http.HandleFunc("DELETE /users/{id}", middleware.RequireRole(1, 2, 3)(userHandler.DeleteUserByID))
 
 	err = http.ListenAndServe(":8080", nil)
 	if err != nil {
