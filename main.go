@@ -51,6 +51,8 @@ func main() {
 
 	http.HandleFunc("POST /auth/login", authHandler.Login)
 	http.HandleFunc("POST /auth/register", authHandler.Register)
+	http.HandleFunc("POST /auth/refresh", authHandler.Refresh)
+	http.HandleFunc("POST /auth/logout", authHandler.Logout)
 
 	http.HandleFunc("GET /users", userHandler.GetUsers)
 	http.HandleFunc("POST /users", userHandler.Create)
