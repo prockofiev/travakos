@@ -109,3 +109,36 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		"role":          user.Role,
 	})
 }
+
+func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		RefreshToken string `json:"refresh_token"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.RefreshToken == "" {
+		http.Error(w, "Не передан refresh_token", http.StatusBadRequest)
+		return
+	}
+
+	claims, err := auth.ParseToken(req.RefreshToken)
+	if err != nil {
+		http.Error(w, "Невалидный или просроченный refresh_token", http.StatusUnauthorized)
+		return
+	}
+
+	access, refresh, err := auth.GenerateTokens(claims.UserID, claims.Role)
+	if err != nil {
+		http.Error(w, "Ошибка генерации токенов", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	json.NewEncoder(w).Encode(map[string]any{
+		"access_token":  access,
+		"refresh_token": refresh,
+	})
+}
+
+func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte("Выход выполнен успешно"))
+}
