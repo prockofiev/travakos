@@ -36,9 +36,21 @@ func main() {
 
 	userRepository := repository.NewUserRepository(pool)
 	userHandler := handlers.NewUserHandler(userRepository)
+	authHandler := handlers.NewAuthHandler(userRepository)
 
 	http.HandleFunc("/", home)
 	http.HandleFunc("/about", about)
+
+	http.HandleFunc("GET /auth/login", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./static/login.html")
+	})
+
+	http.HandleFunc("GET /auth/register", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./static/register.html")
+	})
+
+	http.HandleFunc("POST /auth/login", authHandler.Login)
+	http.HandleFunc("POST /auth/register", authHandler.Register)
 
 	http.HandleFunc("GET /users", userHandler.GetUsers)
 	http.HandleFunc("POST /users", userHandler.Create)

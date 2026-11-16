@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация — Травакос</title>
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #1a1a1a;
+            font-size: 1.15rem;
+        }
+        .text-green {
+            color: #198754;
+        }
+        .btn-green {
+            background-color: #198754;
+            border-color: #198754;
+            color: #ffffff;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        .btn-green:hover {
+            background-color: #146c43;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(25, 135, 84, 0.25);
+        }
+        .form-control, .form-select {
+            font-size: 1.1rem;
+            padding: 0.7rem 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #198754;
+            box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+        }
+        .auth-card {
+            max-width: 540px;
+            border: 2px solid #e9ecef;
+            border-radius: 16px;
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="py-5">
+
+<div class="container">
+    <div class="card auth-card mx-auto p-4 p-md-5 shadow-sm">
+        <h1 class="text-center fw-bold text-green mb-3">Травакос</h1>
+        <h4 class="text-center mb-4">Регистрация</h4>
+
+        <div id="errorAlert" class="alert alert-danger d-none" role="alert"></div>
+
+        <form id="registerForm">
+            <div class="mb-3">
+                <label for="role" class="form-label fw-medium">Кто вы?</label>
+                <select class="form-select" id="role" required>
+                    <option value="1" selected>Клиент (хочу заказать покос)</option>
+                    <option value="2">Мастер (хочу выполнять заказы)</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="lastName" class="form-label fw-medium">Фамилия *</label>
+                <input type="text" class="form-control" id="lastName" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="firstName" class="form-label fw-medium">Имя *</label>
+                <input type="text" class="form-control" id="firstName" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="middleName" class="form-label fw-medium">Отчество (необязательно)</label>
+                <input type="text" class="form-control" id="middleName">
+            </div>
+
+            <div class="mb-3">
+                <label for="phone" class="form-label fw-medium">Телефон (11 цифр) *</label>
+                <input type="tel" class="form-control" id="phone" placeholder="89991234567" maxlength="11" minlength="11" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label fw-medium">Email *</label>
+                <input type="email" class="form-control" id="email" placeholder="example@mail.ru" required>
+            </div>
+
+            <div class="mb-4">
+                <label for="password" class="form-label fw-medium">Пароль *</label>
+                <input type="password" class="form-control" id="password" required>
+            </div>
+
+            <button type="submit" class="btn btn-green w-100 py-2 fw-semibold">Создать аккаунт</button>
+        </form>
+
+        <div class="text-center mt-4">
+            <span>Уже есть аккаунт? </span>
+            <a href="login" class="text-green fw-semibold text-decoration-none">Войти</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errorAlert = document.getElementById('errorAlert');
+        errorAlert.classList.add('d-none');
+
+        const payload = {
+            role: Number(document.getElementById('role').value),
+            last_name: document.getElementById('lastName').value.trim(),
+            first_name: document.getElementById('firstName').value.trim(),
+            middle_name: document.getElementById('middleName').value.trim(),
+            phone: document.getElementById('phone').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            password: document.getElementById('password').value
+        };
+
+        try {
+            const response = await fetch('/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const text = await response.text();
+                throw new Error(text || 'Ошибка при регистрации');
+            }
+
+            const data = await response.json();
+            localStorage.setItem('access_token', data.access_token);
+            localStorage.setItem('refresh_token', data.refresh_token);
+            localStorage.setItem('user_role', payload.role);
+
+            window.location.href = '/'; // Перенаправление на главную
+        } catch (err) {
+            errorAlert.textContent = err.message;
+            errorAlert.classList.remove('d-none');
+        }
+    });
+</script>
+
+</body>
+</html>
