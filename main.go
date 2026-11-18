@@ -40,7 +40,6 @@ func main() {
 	authHandler := handlers.NewAuthHandler(userRepository)
 
 	http.HandleFunc("/", home)
-	http.HandleFunc("/about", about)
 
 	http.HandleFunc("GET /auth/login", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "./static/login.html")
@@ -72,8 +71,7 @@ func home(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path == "/" {
 
 		if r.Method == http.MethodGet {
-			w.WriteHeader(http.StatusOK)
-			w.Write([]byte("Добро пожаловать на травакос!"))
+			http.ServeFile(w, r, "./static/home.html")
 			return
 		}
 
@@ -83,15 +81,4 @@ func home(w http.ResponseWriter, r *http.Request) {
 	} else {
 		http.Error(w, "404 Страница не найдена!", http.StatusNotFound)
 	}
-}
-
-func about(w http.ResponseWriter, r *http.Request) {
-	if r.Method == http.MethodGet {
-		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("Сервис по заказу услуг покоса травы."))
-		return
-	}
-
-	w.Header().Set("Allow", http.MethodGet)
-	http.Error(w, "Другие методы не доступны!", http.StatusMethodNotAllowed)
 }

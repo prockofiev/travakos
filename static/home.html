@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Травакос</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #222;
+            background: #f7f8f6;
+        }
+
+        main {
+            max-width: 600px;
+            margin: 100px auto;
+            padding: 32px;
+            text-align: center;
+            background: white;
+            border-radius: 8px;
+        }
+
+        h1 {
+            color: #198754;
+        }
+
+        a {
+            display: inline-block;
+            margin: 8px;
+            padding: 10px 16px;
+            color: white;
+            background: #198754;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+
+        a:hover {
+            background: #146c43;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div id="unauth">
+            <h1>Травакос</h1>
+            <p>Сервис для заказа услуг по покосу травы.</p>
+            <a href="/auth/login">Войти</a>
+            <a href="/auth/register">Регистрация</a>
+        </div>
+        <div id="auth">
+            <h1></h1>
+        </div>
+    </main>
+
+    <script>
+            const access_token = localStorage.getItem('access_token');
+            const refresh_token = localStorage.getItem('refresh_token');
+            const user_role = localStorage.getItem('user_role');
+
+            if (user_role == 1 || user_role == 2 || user_role == 3 ) {
+                document.getElementById('unauth').innerHTML = "";
+                if (user_role == 1) {
+                    document.getElementById('auth').innerText = "Вы клиент";
+                } else if (user_role == 2) {
+                    document.getElementById('auth').innerText = "Вы мастер";
+                } else if (user_role == 3) {
+                    document.getElementById('auth').innerText = "Вы администратор";
+                }
+            }
+        </script>
+
+</body>
+</html>

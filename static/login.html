@@ -99,7 +99,7 @@
             localStorage.setItem('refresh_token', data.refresh_token);
             localStorage.setItem('user_role', data.role);
 
-            window.location.href = '/'; // Перенаправление на главную
+            window.location.href = '/';
         } catch (err) {
             errorAlert.textContent = err.message;
             errorAlert.classList.remove('d-none');
