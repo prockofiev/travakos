@@ -39,6 +39,10 @@ func main() {
 	userHandler := handlers.NewUserHandler(userRepository)
 	authHandler := handlers.NewAuthHandler(userRepository)
 
+	http.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./static/favicon.ico")
+	})
+
 	http.HandleFunc("/", home)
 
 	http.HandleFunc("GET /auth/login", func(w http.ResponseWriter, r *http.Request) {
