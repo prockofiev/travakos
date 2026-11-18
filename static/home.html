@@ -110,6 +110,32 @@
             border-radius: 6px;
         }
 
+        .user-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .user-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 6px;
+        }
+
+        .user-card p {
+            margin: 4px 0 0;
+            color: #666;
+        }
+
+        .user-card a {
+            color: #198754;
+            white-space: nowrap;
+        }
+
         .button {
             display: inline-block;
             margin: 8px 8px 0 0;
@@ -170,10 +196,10 @@
         <section id="adminPage" hidden>
             <h1>Панель администратора</h1>
             <div class="workspace admin-panels">
-                <section class="panel">
+                <section id="users-panel" class="panel">
                     <h2>Пользователи</h2>
                 </section>
-                <section class="panel">
+                <section id="orders-panel" class="panel">
                     <h2>Заказы</h2>
                 </section>
             </div>
@@ -255,6 +281,58 @@
             localStorage.setItem('user_role', claims.role);
             document.getElementById('guestPage').hidden = true;
             document.getElementById(pageId).hidden = false;
+
+            if (claims.role === 1) {
+                await loadClientOrders(accessToken);
+            } else if (claims.role === 2) {
+                await loadAvailableOrders(accessToken);
+            } else if (claims.role === 3) {
+                await loadAdminData(accessToken);
+            }
+        }
+
+        async function loadAdminData(token) {
+            const response = await fetch('/users', {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Не удалось загрузить пользователей');
+            }
+
+            const users = await response.json();
+            const panel = document.getElementById('users-panel');
+
+            if (users.length === 0) {
+                panel.append('Пользователей пока нет');
+                return;
+            }
+
+            const list = document.createElement('div');
+            list.className = 'user-list';
+            users.forEach(user => {
+                const card = document.createElement('div');
+                card.className = 'user-card';
+
+                const info = document.createElement('div');
+                const name = document.createElement('strong');
+                name.textContent = user.first_name + ' ' + user.last_name;
+                const email = document.createElement('p');
+                email.textContent = user.email;
+                info.append(name, email);
+
+                const editLink = document.createElement('a');
+                editLink.href = '/account?user_id=' + encodeURIComponent(user.user_id);
+                editLink.textContent = 'Редактировать';
+
+                card.append(info, editLink);
+                list.append(card);
+            });
+
+            panel.append(list);
+            
         }
 
         showHomePage().catch(() => {

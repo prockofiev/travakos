@@ -127,7 +127,7 @@
     </header>
 
     <main>
-        <h1>Мой аккаунт</h1>
+        <h1 id="pageTitle">Мой аккаунт</h1>
         <p id="message" role="status">Загрузка данных...</p>
 
         <section id="accountDetails" class="card" hidden>
@@ -271,11 +271,18 @@
         }
 
         const claims = accessToken ? parseToken(accessToken) : null;
-        const userId = claims && String(claims.user_id);
+        const ownUserId = claims && String(claims.user_id);
+        const requestedUserId = new URLSearchParams(window.location.search).get('user_id');
+        const userId = claims && claims.role === 3 && requestedUserId
+            ? requestedUserId
+            : ownUserId;
 
         if (!userId || !/^[1-9]\d*$/.test(userId)) {
             redirectToLogin();
         } else {
+            if (userId !== ownUserId) {
+                document.getElementById('pageTitle').textContent = 'Данные пользователя';
+            }
             loadUser();
         }
 
@@ -372,8 +379,13 @@
                 if (!response.ok) {
                     throw new Error(await responseError(response));
                 }
+                
+                const saved_user_id = parseToken(localStorage.getItem('access_token')).user_id;
 
-                clearAuthentication();
+                if (userId == saved_user_id) {
+                    clearAuthentication();
+                }
+
                 window.location.replace('/');
             } catch (error) {
                 showMessage(error.message || 'Не удалось удалить аккаунт', true);
