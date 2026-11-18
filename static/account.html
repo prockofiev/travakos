@@ -154,6 +154,10 @@
 
         <form id="editForm" class="card" hidden>
             <h2>Редактирование данных</h2>
+            <label id="roleLabel" hidden>
+                Роль
+                <input id="roleInput" name="role" required>
+            </label>
             <label>
                 Фамилия
                 <input id="lastNameInput" name="last_name" required>
@@ -309,12 +313,16 @@
                 document.getElementById('phoneValue').textContent = user.phone || '';
                 document.getElementById('emailValue').textContent = user.email || '';
 
+                const saved_user_role = parseToken(localStorage.getItem('access_token')).role;
+                if (saved_user_role == 3) {
+                    document.getElementById('roleInput').value = user.role || '';
+                    document.getElementById('roleLabel').hidden = false   
+                }
                 document.getElementById('lastNameInput').value = user.last_name || '';
                 document.getElementById('firstNameInput').value = user.first_name || '';
                 document.getElementById('middleNameInput').value = user.middle_name || '';
                 document.getElementById('phoneInput').value = user.phone || '';
                 document.getElementById('emailInput').value = user.email || '';
-
                 accountDetails.hidden = false;
                 showMessage('', false);
             } catch (error) {
@@ -338,6 +346,7 @@
             showMessage('Сохранение...', false);
 
             const updatedUser = {
+                role: parseInt(document.getElementById('roleInput').value.trim()),
                 last_name: document.getElementById('lastNameInput').value.trim(),
                 first_name: document.getElementById('firstNameInput').value.trim(),
                 middle_name: document.getElementById('middleNameInput').value.trim(),
