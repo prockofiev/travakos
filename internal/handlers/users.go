@@ -8,6 +8,7 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
+	"travakos/internal/middleware"
 	"travakos/internal/repository"
 )
 
@@ -106,6 +107,11 @@ func (h *UserHandler) GetUserByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !canAccessUser(r, id) {
+		http.Error(w, "Недостаточно прав для доступа к пользователю", http.StatusForbidden)
+		return
+	}
+
 	user, err := h.users.GetUserByID(r.Context(), id)
 
 	if err != nil {
@@ -124,6 +130,11 @@ func (h *UserHandler) DeleteUserByID(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(idStr)
 	if err != nil || id <= 0 {
 		http.Error(w, "ID должен быть положительным числом", http.StatusBadRequest)
+		return
+	}
+
+	if !canAccessUser(r, id) {
+		http.Error(w, "Недостаточно прав для удаления пользователя", http.StatusForbidden)
 		return
 	}
 
@@ -148,11 +159,22 @@ func (h *UserHandler) PatchUserByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !canAccessUser(r, id) {
+		http.Error(w, "Недостаточно прав для изменения пользователя", http.StatusForbidden)
+		return
+	}
+
 	var input repository.UpdateUserInput
 
 	err = json.NewDecoder(r.Body).Decode(&input)
 	if err != nil {
 		http.Error(w, "Некорректные данные пользователя", http.StatusBadRequest)
+		return
+	}
+
+	role, _ := r.Context().Value(middleware.RoleKey).(int16)
+	if input.Role != nil && role != 3 {
+		http.Error(w, "Изменять роль может только администратор", http.StatusForbidden)
 		return
 	}
 
@@ -167,4 +189,10 @@ func (h *UserHandler) PatchUserByID(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 
 	w.Write([]byte("Данные пользователя обновлены"))
+}
+
+func canAccessUser(r *http.Request, targetID int) bool {
+	userID, userIDExists := r.Context().Value(middleware.UserIDKey).(int64)
+	role, roleExists := r.Context().Value(middleware.RoleKey).(int16)
+	return userIDExists && roleExists && (userID == int64(targetID) || role == 3)
 }

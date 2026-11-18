@@ -44,6 +44,9 @@ func main() {
 	})
 
 	http.HandleFunc("/", home)
+	http.HandleFunc("GET /account", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./static/account.html")
+	})
 
 	http.HandleFunc("GET /auth/login", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "./static/login.html")
