@@ -83,10 +83,10 @@ func (r *UserRepository) GetUserByID(ctx context.Context, id int) (User, error) 
 
 func (r *UserRepository) GetUserByEmail(ctx context.Context, email string) (User, error) {
 
-	row := r.db.QueryRow(ctx, `SELECT user_id, last_name, first_name, COALESCE(middle_name, ''), phone, email, role FROM users WHERE email = $1`, email)
+	row := r.db.QueryRow(ctx, `SELECT user_id, last_name, first_name, COALESCE(middle_name, ''), phone, email, hash_password, role FROM users WHERE email = $1`, email)
 
 	var user User
-	err := row.Scan(&user.UserID, &user.LastName, &user.FirstName, &user.MiddleName, &user.Phone, &user.Email, &user.Role)
+	err := row.Scan(&user.UserID, &user.LastName, &user.FirstName, &user.MiddleName, &user.Phone, &user.Email, &user.HashPassword, &user.Role)
 	if err != nil {
 		return User{}, fmt.Errorf("Ошибка чтения пользователя: %w", err)
 	}
