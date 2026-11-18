@@ -65,7 +65,12 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	access, refresh, _ := auth.GenerateTokens(userID, req.Role)
+	access, refresh, err := auth.GenerateTokens(userID, req.Role)
+
+	if err != nil {
+		http.Error(w, "Ошибка создания токена", http.StatusInternalServerError)
+		return
+	}
 
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(http.StatusCreated)
