@@ -12,22 +12,107 @@
             background: #f7f8f6;
         }
 
-        main {
-            max-width: 600px;
-            margin: 100px auto;
-            padding: 32px;
-            text-align: center;
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 8%;
             background: white;
-            border-radius: 8px;
+            border-bottom: 1px solid #e5e5e5;
         }
 
-        h1 {
+        header a {
+            color: #198754;
+            text-decoration: none;
+        }
+
+        .account-menu {
+            position: relative;
+        }
+
+        .account-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            min-width: 150px;
+            padding: 6px 0;
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 6px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            z-index: 1;
+        }
+
+        .account-menu:hover .account-dropdown,
+        .account-menu:focus-within .account-dropdown {
+            display: block;
+        }
+
+        .account-dropdown a,
+        .account-dropdown button {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 14px;
+            color: #222;
+            text-align: left;
+            text-decoration: none;
+            background: white;
+            border: 0;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .account-dropdown a:hover,
+        .account-dropdown button:hover {
+            background: #f2f7f3;
+        }
+
+        .brand {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        h1, h2 {
             color: #198754;
         }
 
-        a {
+        .workspace {
+            min-height: 55vh;
+            margin-top: 24px;
+            padding: 24px;
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+        }
+
+        .placeholder {
+            color: #666;
+        }
+
+        .admin-panels {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .panel {
+            min-height: 140px;
+            padding: 16px;
+            border: 1px solid #e5e5e5;
+            border-radius: 6px;
+        }
+
+        .button {
             display: inline-block;
-            margin: 8px;
+            margin: 8px 8px 0 0;
             padding: 10px 16px;
             color: white;
             background: #198754;
@@ -35,40 +120,90 @@
             border-radius: 4px;
         }
 
-        a:hover {
+        .button:hover {
             background: #146c43;
+        }
+
+        [hidden] {
+            display: none !important;
         }
     </style>
 </head>
 <body>
+    <header>
+        <a class="brand" href="/">Травакос</a>
+        <div class="account-menu">
+            <a id="accountLink" href="/account">Аккаунт</a>
+            <div id="accountDropdown" class="account-dropdown">
+                <a href="/account">Мои данные</a>
+                <a href="/help">Помощь</a>
+                <button id="logoutButton" type="button">Выйти</button>
+            </div>
+        </div>
+    </header>
+
     <main>
-        <div id="unauth">
-            <h1>Травакос</h1>
-            <p>Сервис для заказа услуг по покосу травы.</p>
-            <a href="/auth/login">Войти</a>
-            <a href="/auth/register">Регистрация</a>
-        </div>
-        <div id="auth">
-            <h1></h1>
-        </div>
+        <section id="guestPage">
+            <h1>Сервис покоса травы</h1>
+            <p>Заказывайте услуги покоса или находите заказы для работы.</p>
+            <a class="button" href="/auth/login">Войти</a>
+            <a class="button" href="/auth/register">Регистрация</a>
+        </section>
+
+        <section id="clientPage" hidden>
+            <h1>Главная клиента</h1>
+            <div class="workspace">
+                <h2>Мои заказы</h2>
+                <p class="placeholder">Здесь будет список ваших заказов.</p>
+            </div>
+        </section>
+
+        <section id="masterPage" hidden>
+            <h1>Главная мастера</h1>
+            <div class="workspace">
+                <h2>Лента заказов</h2>
+                <p class="placeholder">Здесь будут доступные заказы клиентов.</p>
+            </div>
+        </section>
+
+        <section id="adminPage" hidden>
+            <h1>Панель администратора</h1>
+            <div class="workspace admin-panels">
+                <section class="panel">
+                    <h2>Пользователи</h2>
+                </section>
+                <section class="panel">
+                    <h2>Заказы</h2>
+                </section>
+            </div>
+        </section>
     </main>
 
     <script>
-            const access_token = localStorage.getItem('access_token');
-            const refresh_token = localStorage.getItem('refresh_token');
-            const user_role = localStorage.getItem('user_role');
+        const accessToken = localStorage.getItem('access_token');
+        const role = Number(localStorage.getItem('user_role'));
+        const rolePages = {
+            1: 'clientPage',
+            2: 'masterPage',
+            3: 'adminPage'
+        };
+        const pageId = accessToken ? rolePages[role] : null;
 
-            if (user_role == 1 || user_role == 2 || user_role == 3 ) {
-                document.getElementById('unauth').innerHTML = "";
-                if (user_role == 1) {
-                    document.getElementById('auth').innerText = "Вы клиент";
-                } else if (user_role == 2) {
-                    document.getElementById('auth').innerText = "Вы мастер";
-                } else if (user_role == 3) {
-                    document.getElementById('auth').innerText = "Вы администратор";
-                }
-            }
-        </script>
+        if (pageId) {
+            document.getElementById('guestPage').hidden = true;
+            document.getElementById(pageId).hidden = false;
+        } else {
+            document.getElementById('accountLink').href = '/auth/login';
+            document.getElementById('accountLink').textContent = 'Войти';
+            document.getElementById('accountDropdown').hidden = true;
+        }
 
+        document.getElementById('logoutButton').addEventListener('click', () => {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            localStorage.removeItem('user_role');
+            window.location.href = '/auth/login';
+        });
+    </script>
 </body>
 </html>
