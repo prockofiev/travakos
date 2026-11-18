@@ -146,6 +146,7 @@
         <section id="guestPage">
             <h1>Сервис покоса травы</h1>
             <p>Заказывайте услуги покоса или находите заказы для работы.</p>
+            <p id="authMessage" hidden></p>
             <a class="button" href="/auth/login">Войти</a>
             <a class="button" href="/auth/register">Регистрация</a>
         </section>
@@ -180,28 +181,91 @@
     </main>
 
     <script>
-        const accessToken = localStorage.getItem('access_token');
-        const role = Number(localStorage.getItem('user_role'));
         const rolePages = {
             1: 'clientPage',
             2: 'masterPage',
             3: 'adminPage'
         };
-        const pageId = accessToken ? rolePages[role] : null;
 
-        if (pageId) {
-            document.getElementById('guestPage').hidden = true;
-            document.getElementById(pageId).hidden = false;
-        } else {
+        function parseToken(token) {
+            try {
+                const payload = token.split('.')[1]
+                    .replace(/-/g, '+')
+                    .replace(/_/g, '/');
+                const paddedPayload = payload + '='.repeat((4 - payload.length % 4) % 4);
+                return JSON.parse(atob(paddedPayload));
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function clearAuthentication() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            localStorage.removeItem('user_role');
+        }
+
+        async function refreshAccessToken() {
+            const refreshToken = localStorage.getItem('refresh_token');
+            if (!refreshToken) return false;
+
+            const response = await fetch('/auth/refresh', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ refresh_token: refreshToken })
+            });
+
+            if (!response.ok) return false;
+
+            const tokens = await response.json();
+            if (!tokens.access_token || !tokens.refresh_token) return false;
+
+            localStorage.setItem('access_token', tokens.access_token);
+            localStorage.setItem('refresh_token', tokens.refresh_token);
+            return true;
+        }
+
+        function showGuestPage() {
             document.getElementById('accountLink').href = '/auth/login';
             document.getElementById('accountLink').textContent = 'Войти';
             document.getElementById('accountDropdown').hidden = true;
         }
 
+        async function showHomePage() {
+            let accessToken = localStorage.getItem('access_token');
+            let claims = accessToken ? parseToken(accessToken) : null;
+
+            if (accessToken && (!claims || !claims.exp || claims.exp * 1000 <= Date.now())) {
+                if (!(await refreshAccessToken())) {
+                    clearAuthentication();
+                    window.location.replace('/auth/login');
+                    return;
+                }
+
+                accessToken = localStorage.getItem('access_token');
+                claims = accessToken ? parseToken(accessToken) : null;
+            }
+
+            const pageId = claims && rolePages[claims.role];
+            if (!pageId) {
+                showGuestPage();
+                return;
+            }
+
+            localStorage.setItem('user_role', claims.role);
+            document.getElementById('guestPage').hidden = true;
+            document.getElementById(pageId).hidden = false;
+        }
+
+        showHomePage().catch(() => {
+            document.getElementById('authMessage').textContent =
+                'Не удалось проверить авторизацию. Попробуйте обновить страницу.';
+            document.getElementById('authMessage').hidden = false;
+            showGuestPage();
+        });
+
         document.getElementById('logoutButton').addEventListener('click', () => {
-            localStorage.removeItem('access_token');
-            localStorage.removeItem('refresh_token');
-            localStorage.removeItem('user_role');
+            clearAuthentication();
             window.location.href = '/auth/login';
         });
     </script>

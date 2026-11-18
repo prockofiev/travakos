@@ -221,18 +221,33 @@
             return text || 'Не удалось выполнить запрос';
         }
 
-        async function handleUnauthorized(response) {
-            if (response.status === 401) {
-                const response = await fetch('/auth/refresh', {
-                    headers: { 'Authorization': 'Bearer ' + accessToken }
-                }).then( (responce) => {
-                    localStorage.setItem("access_token", responce.access_token);
-                }).then( (err) => {
-                    redirectToLogin();
-                    return true;
-                } );
+        async function fetchWithAuth(url, options = {}) {
+            async function sendRequest() {
+                return fetch(url, {
+                    ...options,
+                    headers: {
+                        ...(options.headers || {}),
+                        'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+                    }
+                });
             }
-            return false;
+
+            let response = await sendRequest();
+
+            if (response.status === 401) {
+                if (!(await refreshAccessToken())) {
+                    redirectToLogin();
+                    return response;
+                }
+
+                response = await sendRequest();
+
+                if (response.status === 401) {
+                    redirectToLogin();
+                }
+            }
+
+            return response;
         }
 
         async function refreshAccessToken() {
@@ -268,13 +283,7 @@
             showMessage('Загрузка данных...', false);
 
             try {
-                const response = await fetch('/users/' + encodeURIComponent(userId), {
-                    headers: { 'Authorization': 'Bearer ' + accessToken }
-                });
-
-                if (await handleUnauthorized(response)) {
-                    return;
-                }
+                const response = await fetchWithAuth('/users/' + encodeURIComponent(userId));
                 if (!response.ok) {
                     throw new Error(await responseError(response));
                 }
@@ -330,18 +339,14 @@
             };
 
             try {
-                const response = await fetch('/users/' + encodeURIComponent(userId), {
+                const response = await fetchWithAuth('/users/' + encodeURIComponent(userId), {
                     method: 'PATCH',
                     headers: {
-                        'Authorization': 'Bearer ' + accessToken,
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify(updatedUser)
                 });
 
-                if (await handleUnauthorized(response)) {
-                    return;
-                }
                 if (!response.ok) {
                     throw new Error(await responseError(response));
                 }
@@ -360,14 +365,10 @@
             }
 
             try {
-                const response = await fetch('/users/' + encodeURIComponent(userId), {
+                const response = await fetchWithAuth('/users/' + encodeURIComponent(userId), {
                     method: 'DELETE',
-                    headers: { 'Authorization': 'Bearer ' + accessToken }
                 });
 
-                if (await handleUnauthorized(response)) {
-                    return;
-                }
                 if (!response.ok) {
                     throw new Error(await responseError(response));
                 }
