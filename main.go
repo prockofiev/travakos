@@ -38,6 +38,8 @@ func main() {
 	userRepository := repository.NewUserRepository(pool)
 	userHandler := handlers.NewUserHandler(userRepository)
 	authHandler := handlers.NewAuthHandler(userRepository)
+	orderRepository := repository.NewOrderRepository(pool)
+	orderHandler := handlers.NewOrderHandler(orderRepository)
 
 	http.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "./static/favicon.ico")
@@ -67,6 +69,20 @@ func main() {
 	http.HandleFunc("GET /users/{id}", middleware.RequireRole(1, 2, 3)(userHandler.GetUserByID))
 	http.HandleFunc("PATCH /users/{id}", middleware.RequireRole(1, 2, 3)(userHandler.PatchUserByID))
 	http.HandleFunc("DELETE /users/{id}", middleware.RequireRole(1, 2, 3)(userHandler.DeleteUserByID))
+
+	http.HandleFunc("POST /orders/calculate", middleware.RequireRole(1)(orderHandler.CalculatePrice))
+	http.HandleFunc("GET /orders", middleware.RequireRole(1, 2, 3)(orderHandler.GetOrders))
+	http.HandleFunc("POST /orders", middleware.RequireRole(1)(orderHandler.Create))
+	http.HandleFunc("GET /orders/{id}", middleware.RequireRole(1, 2, 3)(orderHandler.GetOrderByID))
+	http.HandleFunc("DELETE /orders/{id}", middleware.RequireRole(1, 3)(orderHandler.DeleteOrderByID))
+	http.HandleFunc("POST /orders/{id}/publish", middleware.RequireRole(1)(orderHandler.Publish))
+	http.HandleFunc("POST /orders/{id}/accept", middleware.RequireRole(2)(orderHandler.Accept))
+	http.HandleFunc("POST /orders/{id}/start", middleware.RequireRole(2)(orderHandler.Start))
+	http.HandleFunc("POST /orders/{id}/complete", middleware.RequireRole(2)(orderHandler.Complete))
+
+	http.HandleFunc("GET /orders/create", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./static/order-create.html")
+	})
 
 	err = http.ListenAndServe(":8080", nil)
 	if err != nil {
