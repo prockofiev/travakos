@@ -5,11 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Травакос</title>
     <style>
+        :root {
+            --green: #198754;
+            --green-dark: #146c43;
+            --green-soft: #e8f3ed;
+            --red: #b02a37;
+            --border: #e5e5e5;
+            --bg: #f7f8f6;
+            --text: #222;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
             font-family: Arial, sans-serif;
-            color: #222;
-            background: #f7f8f6;
+            color: var(--text);
+            background: var(--bg);
         }
 
         header {
@@ -17,12 +31,12 @@
             justify-content: space-between;
             align-items: center;
             padding: 16px 8%;
-            background: white;
-            border-bottom: 1px solid #e5e5e5;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
         }
 
         header a {
-            color: #198754;
+            color: var(--green);
             text-decoration: none;
         }
 
@@ -35,13 +49,13 @@
             position: absolute;
             top: 100%;
             right: 0;
+            z-index: 10;
             min-width: 150px;
             padding: 6px 0;
-            background: white;
-            border: 1px solid #e5e5e5;
+            background: #fff;
+            border: 1px solid var(--border);
             border-radius: 6px;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-            z-index: 1;
         }
 
         .account-menu:hover .account-dropdown,
@@ -53,12 +67,11 @@
         .account-dropdown button {
             display: block;
             width: 100%;
-            box-sizing: border-box;
             padding: 10px 14px;
-            color: #222;
+            color: var(--text);
             text-align: left;
             text-decoration: none;
-            background: white;
+            background: #fff;
             border: 0;
             font: inherit;
             cursor: pointer;
@@ -71,49 +84,230 @@
 
         .brand {
             font-size: 1.4rem;
-            font-weight: bold;
+            font-weight: 700;
         }
 
         main {
-            max-width: 1000px;
-            margin: 40px auto;
+            max-width: 1200px;
+            margin: 32px auto;
             padding: 0 24px;
         }
 
-        h1, h2 {
-            color: #198754;
+        h1,
+        h2 {
+            color: var(--green);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .page-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
         }
 
         .workspace {
-            min-height: 55vh;
-            margin-top: 24px;
-            padding: 24px;
-            background: white;
-            border: 1px solid #e5e5e5;
-            border-radius: 8px;
+            margin-top: 20px;
+            padding: 22px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .workspace h2 {
+            margin-top: 0;
         }
 
         .placeholder {
             color: #666;
         }
 
-        .admin-panels {
+        .order-list {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
+            gap: 12px;
         }
 
-        .panel {
-            min-height: 140px;
+        .order-card {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
             padding: 16px;
-            border: 1px solid #e5e5e5;
-            border-radius: 6px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+
+        .order-card:hover {
+            box-shadow: 0 6px 20px rgba(25, 135, 84, 0.09);
+            transform: translateY(-1px);
+        }
+
+        .order-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .order-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .order-title strong {
+            font-size: 1.05rem;
+        }
+
+        .order-address {
+            margin: 8px 0 0;
+            color: #333;
+        }
+
+        .order-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 16px;
+            margin-top: 8px;
+            color: #555;
+            font-size: 0.92rem;
+        }
+
+        .order-note {
+            margin: 8px 0 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .order-people {
+            margin: 8px 0 0;
+            color: #666;
+            font-size: 0.88rem;
+        }
+
+        .order-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 170px;
+        }
+
+        .order-actions .button,
+        .order-actions button {
+            width: 100%;
+            margin: 0;
+            text-align: center;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 16px;
+            color: #fff;
+            background: var(--green);
+            border: 0;
+            border-radius: 4px;
+            font: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .button:hover {
+            background: var(--green-dark);
+        }
+
+        .button.secondary {
+            color: var(--green);
+            background: #fff;
+            border: 1px solid var(--green);
+        }
+
+        .button.secondary:hover {
+            background: var(--green-soft);
+        }
+
+        .button.danger {
+            background: var(--red);
+        }
+
+        .button.danger:hover {
+            background: #842029;
+        }
+
+        .button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status,
+        .payment {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .status-1 {
+            color: #444;
+            background: #eee;
+        }
+
+        .status-2 {
+            color: #1d4ed8;
+            background: #dbeafe;
+        }
+
+        .status-3 {
+            color: #856404;
+            background: #fff3cd;
+        }
+
+        .status-4 {
+            color: #084298;
+            background: #cfe2ff;
+        }
+
+        .status-5 {
+            color: #0f5132;
+            background: #d1e7dd;
+        }
+
+        .status-6 {
+            color: #842029;
+            background: #f8d7da;
+        }
+
+        .payment {
+            color: #0f5132;
+            background: var(--green-soft);
+        }
+
+        .payment.unpaid {
+            color: #856404;
+            background: #fff3cd;
+        }
+
+        .message {
+            margin-top: 16px;
+            padding: 12px 14px;
+            color: var(--green-dark);
+            background: var(--green-soft);
+            border-radius: 8px;
+        }
+
+        .message.error {
+            color: #842029;
+            background: #f8d7da;
         }
 
         .user-list {
             display: grid;
             gap: 10px;
-            margin-top: 16px;
         }
 
         .user-card {
@@ -122,8 +316,8 @@
             align-items: center;
             gap: 16px;
             padding: 12px;
-            border: 1px solid #e5e5e5;
-            border-radius: 6px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
         }
 
         .user-card p {
@@ -132,26 +326,30 @@
         }
 
         .user-card a {
-            color: #198754;
+            color: var(--green);
             white-space: nowrap;
-        }
-
-        .button {
-            display: inline-block;
-            margin: 8px 8px 0 0;
-            padding: 10px 16px;
-            color: white;
-            background: #198754;
-            text-decoration: none;
-            border-radius: 4px;
-        }
-
-        .button:hover {
-            background: #146c43;
         }
 
         [hidden] {
             display: none !important;
+        }
+
+        @media (max-width: 760px) {
+            .order-card {
+                flex-direction: column;
+            }
+
+            .order-actions {
+                min-width: 0;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .order-actions .button,
+            .order-actions button {
+                width: auto;
+                flex: 1 1 140px;
+            }
         }
     </style>
 </head>
@@ -178,30 +376,58 @@
         </section>
 
         <section id="clientPage" hidden>
-            <h1>Главная клиента</h1>
+            <div class="page-head">
+                <h1>Главная клиента</h1>
+                <a class="button" href="/orders/create">Создать заказ</a>
+            </div>
+
+            <div id="clientMessage" class="message" role="status" hidden></div>
+
             <div class="workspace">
-                <h2>Мои заказы</h2>
-                <p class="placeholder">Здесь будет список ваших заказов.</p>
+                <h2>Активные заказы</h2>
+                <div id="clientActiveOrders" class="order-list"></div>
+            </div>
+
+            <div class="workspace">
+                <h2>Завершённые заказы</h2>
+                <div id="clientCompletedOrders" class="order-list"></div>
             </div>
         </section>
 
         <section id="masterPage" hidden>
             <h1>Главная мастера</h1>
+
+            <div id="masterMessage" class="message" role="status" hidden></div>
+
             <div class="workspace">
-                <h2>Лента заказов</h2>
-                <p class="placeholder">Здесь будут доступные заказы клиентов.</p>
+                <h2>Доступные заказы</h2>
+                <div id="masterAvailableOrders" class="order-list"></div>
+            </div>
+
+            <div class="workspace">
+                <h2>Заказы в работе</h2>
+                <div id="masterActiveOrders" class="order-list"></div>
+            </div>
+
+            <div class="workspace">
+                <h2>Завершённые заказы</h2>
+                <div id="masterCompletedOrders" class="order-list"></div>
             </div>
         </section>
 
         <section id="adminPage" hidden>
             <h1>Панель администратора</h1>
-            <div class="workspace admin-panels">
-                <section id="users-panel" class="panel">
-                    <h2>Пользователи</h2>
-                </section>
-                <section id="orders-panel" class="panel">
-                    <h2>Заказы</h2>
-                </section>
+
+            <div id="adminMessage" class="message" role="status" hidden></div>
+
+            <div class="workspace">
+                <h2>Все заказы</h2>
+                <div id="adminOrders" class="order-list"></div>
+            </div>
+
+            <div class="workspace">
+                <h2>Пользователи</h2>
+                <div id="users-panel" class="user-list"></div>
             </div>
         </section>
     </main>
@@ -212,6 +438,42 @@
             2: 'masterPage',
             3: 'adminPage'
         };
+
+        const statusNames = {
+            1: 'В обработке',
+            2: 'Опубликован',
+            3: 'Принят в работу',
+            4: 'Выполняется',
+            5: 'Выполнен',
+            6: 'Не выполнен'
+        };
+
+        const paymentNames = {
+            1: 'Не оплачен',
+            2: 'Оплачен',
+            3: 'Возврат'
+        };
+
+        const mowingNames = {
+            1: 'Грубый',
+            2: 'Бережливый'
+        };
+
+        const heightNames = {
+            1: 'до 15 см',
+            2: 'до 50 см',
+            3: 'до 100 см',
+            4: 'более 100 см'
+        };
+
+        const roleNames = {
+            1: 'Клиент',
+            2: 'Мастер',
+            3: 'Администратор'
+        };
+
+        let currentRole = null;
+        let currentUserID = null;
 
         function parseToken(token) {
             try {
@@ -229,6 +491,11 @@
             localStorage.removeItem('access_token');
             localStorage.removeItem('refresh_token');
             localStorage.removeItem('user_role');
+        }
+
+        function redirectToLogin() {
+            clearAuthentication();
+            window.location.replace('/auth/login');
         }
 
         async function refreshAccessToken() {
@@ -251,10 +518,76 @@
             return true;
         }
 
+        async function fetchWithAuth(url, options) {
+            options = options || {};
+
+            async function sendRequest() {
+                return fetch(url, {
+                    ...options,
+                    headers: {
+                        ...(options.headers || {}),
+                        'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+                    }
+                });
+            }
+
+            let response = await sendRequest();
+
+            if (response.status === 401) {
+                if (!(await refreshAccessToken())) {
+                    redirectToLogin();
+                    return response;
+                }
+
+                response = await sendRequest();
+
+                if (response.status === 401) {
+                    redirectToLogin();
+                }
+            }
+
+            return response;
+        }
+
+        async function responseError(response) {
+            const text = await response.text();
+            return text || 'Не удалось выполнить запрос';
+        }
+
         function showGuestPage() {
+            document.getElementById('guestPage').hidden = false;
+            document.getElementById('clientPage').hidden = true;
+            document.getElementById('masterPage').hidden = true;
+            document.getElementById('adminPage').hidden = true;
             document.getElementById('accountLink').href = '/auth/login';
             document.getElementById('accountLink').textContent = 'Войти';
             document.getElementById('accountDropdown').hidden = true;
+        }
+
+        function showRoleMessage(text, isError) {
+            const ids = {
+                1: 'clientMessage',
+                2: 'masterMessage',
+                3: 'adminMessage'
+            };
+
+            const id = ids[currentRole];
+            if (!id) return;
+
+            const element = document.getElementById(id);
+            element.textContent = text || '';
+            element.className = 'message' + (isError ? ' error' : '');
+            element.hidden = !text;
+        }
+
+        function clearRoleMessages() {
+            ['clientMessage', 'masterMessage', 'adminMessage'].forEach(function (id) {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.hidden = true;
+                    element.textContent = '';
+                }
+            });
         }
 
         async function showHomePage() {
@@ -264,7 +597,7 @@
             if (accessToken && (!claims || !claims.exp || claims.exp * 1000 <= Date.now())) {
                 if (!(await refreshAccessToken())) {
                     clearAuthentication();
-                    window.location.replace('/auth/login');
+                    redirectToLogin();
                     return;
                 }
 
@@ -278,79 +611,446 @@
                 return;
             }
 
+            currentRole = claims.role;
+            currentUserID = claims.user_id;
+
             localStorage.setItem('user_role', claims.role);
+
             document.getElementById('guestPage').hidden = true;
+            document.getElementById('clientPage').hidden = true;
+            document.getElementById('masterPage').hidden = true;
+            document.getElementById('adminPage').hidden = true;
             document.getElementById(pageId).hidden = false;
 
-            if (claims.role === 1) {
-                await loadClientOrders(accessToken);
-            } else if (claims.role === 2) {
-                await loadAvailableOrders(accessToken);
-            } else if (claims.role === 3) {
-                await loadAdminData(accessToken);
+            clearRoleMessages();
+
+            try {
+                await loadRoleData();
+            } catch (error) {
+                showRoleMessage(error.message || 'Не удалось загрузить данные', true);
             }
         }
-        
-        async function loadClientOrders(token) {
-            return 
+
+        async function loadRoleData() {
+            if (currentRole === 1) {
+                await loadClientOrders();
+            } else if (currentRole === 2) {
+                await loadMasterOrders();
+            } else if (currentRole === 3) {
+                await loadAdminData();
+            }
         }
 
-        async function loadAvailableOrders(tokens) {
-            return
-        }
+        async function loadClientOrders() {
+            const response = await fetchWithAuth('/orders');
+            if (!response.ok) {
+                throw new Error(await responseError(response));
+            }
 
-        async function loadAdminData(token) {
-            const response = await fetch('/users', {
-                headers: {
-                    'Authorization': 'Bearer ' + token
-                }
+            const orders = await response.json();
+            const active = orders.filter(function (order) {
+                return order.status !== 5 && order.status !== 6;
+            });
+            const completed = orders.filter(function (order) {
+                return order.status === 5 || order.status === 6;
             });
 
+            renderOrders('clientActiveOrders', active, 'client');
+            renderOrders('clientCompletedOrders', completed, 'client');
+        }
+
+        async function loadMasterOrders() {
+            const response = await fetchWithAuth('/orders');
             if (!response.ok) {
-                throw new Error('Не удалось загрузить пользователей');
+                throw new Error(await responseError(response));
             }
 
-            const users = await response.json();
-            const panel = document.getElementById('users-panel');
+            const orders = await response.json();
 
-            if (users.length === 0) {
-                panel.append('Пользователей пока нет');
+            const available = orders.filter(function (order) {
+                return order.status === 2 && !order.master_id;
+            });
+
+            const active = orders.filter(function (order) {
+                return order.master_id === currentUserID &&
+                    (order.status === 3 || order.status === 4);
+            });
+
+            const completed = orders.filter(function (order) {
+                return order.master_id === currentUserID &&
+                    (order.status === 5 || order.status === 6);
+            });
+
+            renderOrders('masterAvailableOrders', available, 'master');
+            renderOrders('masterActiveOrders', active, 'master');
+            renderOrders('masterCompletedOrders', completed, 'master');
+        }
+
+        async function loadAdminData() {
+            const responses = await Promise.all([
+                fetchWithAuth('/orders'),
+                fetchWithAuth('/users')
+            ]);
+
+            if (!responses[0].ok) {
+                throw new Error(await responseError(responses[0]));
+            }
+
+            if (!responses[1].ok) {
+                throw new Error(await responseError(responses[1]));
+            }
+
+            const orders = await responses[0].json();
+            const users = await responses[1].json();
+
+            const usersById = new Map();
+            users.forEach(function (user) {
+                usersById.set(user.user_id, user);
+            });
+
+            renderOrders('adminOrders', orders, 'admin', usersById);
+            renderUsers(users);
+        }
+
+        function renderOrders(containerId, orders, role, usersById) {
+            const container = document.getElementById(containerId);
+            container.replaceChildren();
+
+            if (!orders || orders.length === 0) {
+                const empty = document.createElement('p');
+                empty.className = 'placeholder';
+                empty.textContent = 'Заказов пока нет.';
+                container.append(empty);
                 return;
             }
 
-            const list = document.createElement('div');
-            list.className = 'user-list';
-            users.forEach(user => {
+            orders.forEach(function (order) {
+                container.append(createOrderCard(order, role, usersById));
+            });
+        }
+
+        function createOrderCard(order, role, usersById) {
+            const card = document.createElement('article');
+            card.className = 'order-card';
+
+            const main = document.createElement('div');
+            main.className = 'order-main';
+
+            const title = document.createElement('div');
+            title.className = 'order-title';
+
+            const heading = document.createElement('strong');
+            heading.textContent = 'Заказ #' + order.order_id;
+
+            title.append(heading, createStatusBadge(order.status));
+
+            if (order.status === 5 || order.payment_status !== 1) {
+                title.append(createPaymentBadge(order.payment_status));
+            }
+
+            const address = document.createElement('p');
+            address.className = 'order-address';
+            address.textContent = [
+                order.region,
+                order.city,
+                order.street_address
+            ].filter(Boolean).join(', ');
+
+            const meta = document.createElement('div');
+            meta.className = 'order-meta';
+
+            [
+                'Площадь: ' + formatArea(order.square),
+                'Стоимость: ' + formatMoney(order.price),
+                'Время: ' + formatDateRange(order.exec_start, order.exec_end),
+                'Тип: ' + (mowingNames[order.mowing_type] || '—'),
+                'Высота: ' + (heightNames[order.grass_height] || '—'),
+                'Сбор травы: ' + (order.grass_collection ? 'да' : 'нет')
+            ].forEach(function (text) {
+                const item = document.createElement('span');
+                item.textContent = text;
+                meta.append(item);
+            });
+
+            main.append(title, address, meta);
+
+            if (order.note) {
+                const note = document.createElement('p');
+                note.className = 'order-note';
+                note.textContent = 'Комментарий: ' + order.note;
+                main.append(note);
+            }
+
+            const people = document.createElement('p');
+            people.className = 'order-people';
+            people.textContent = buildPeopleText(order, role, usersById);
+            main.append(people);
+
+            const actions = document.createElement('div');
+            actions.className = 'order-actions';
+
+            buildOrderActions(order, role).forEach(function (action) {
+                actions.append(action);
+            });
+
+            card.append(main, actions);
+
+            return card;
+        }
+
+        function buildPeopleText(order, role, usersById) {
+            const clientName = order.client_name || '#' + order.client_id;
+            const masterName = order.master_name || (order.master_id ? '#' + order.master_id : 'не назначен');
+
+            if (role === 'admin') {
+                return 'Клиент: ' + clientName + ' · Мастер: ' + masterName;
+            }
+
+            if (role === 'client') {
+                return 'Мастер: ' + masterName;
+            }
+
+            return 'Клиент: ' + clientName + ' · Заказ создан: ' + formatDateTime(order.date);
+        }
+
+        function buildOrderActions(order, role) {
+            const actions = [];
+            const orderID = order.order_id;
+            const viewURL = '/orders/' + orderID + '/view';
+
+            actions.push(makeLink('Просмотр', viewURL, 'button secondary'));
+
+            if (role === 'client') {
+                if (order.status === 1) {
+                    actions.push(makeActionButton(
+                        'Опубликовать',
+                        '/orders/' + orderID + '/publish',
+                        'POST',
+                        null,
+                        'Заказ опубликован'
+                    ));
+                }
+
+                if (order.status === 1 || order.status === 2) {
+                    actions.push(makeLink('Изменить', viewURL + '?edit=1', 'button secondary'));
+                    actions.push(makeActionButton(
+                        'Удалить',
+                        '/orders/' + orderID,
+                        'DELETE',
+                        'Удалить заказ?',
+                        'Заказ удалён',
+                        'button danger'
+                    ));
+                }
+
+                if (order.status === 5 && order.payment_status === 1) {
+                    actions.push(makeActionButton(
+                        'Оплатить',
+                        '/orders/' + orderID + '/payment',
+                        'POST',
+                        'Оплатить заказ?',
+                        'Заказ оплачен'
+                    ));
+                }
+
+                if ((order.status === 5 || order.status === 6) && order.master_id) {
+                    actions.push(makeLink('Отзыв', viewURL + '#review', 'button secondary'));
+                }
+            } else if (role === 'master') {
+                if (order.status === 2 && !order.master_id) {
+                    actions.push(makeActionButton(
+                        'Принять',
+                        '/orders/' + orderID + '/accept',
+                        'POST',
+                        'Принять заказ в работу?',
+                        'Заказ принят'
+                    ));
+                }
+
+                if (order.status === 3 && order.master_id === currentUserID) {
+                    actions.push(makeActionButton(
+                        'Начать',
+                        '/orders/' + orderID + '/start',
+                        'POST',
+                        'Начать выполнение заказа?',
+                        'Выполнение начато'
+                    ));
+                }
+
+                if (order.status === 4 && order.master_id === currentUserID) {
+                    actions.push(makeActionButton(
+                        'Завершить',
+                        '/orders/' + orderID + '/complete',
+                        'POST',
+                        'Завершить заказ?',
+                        'Заказ завершён'
+                    ));
+                }
+            } else if (role === 'admin') {
+                actions.push(makeLink('Изменить', viewURL + '?edit=1', 'button secondary'));
+                actions.push(makeActionButton(
+                    'Удалить',
+                    '/orders/' + orderID,
+                    'DELETE',
+                    'Удалить заказ?',
+                    'Заказ удалён',
+                    'button danger'
+                ));
+            }
+
+            return actions;
+        }
+
+        function makeLink(text, href, className) {
+            const link = document.createElement('a');
+            link.textContent = text;
+            link.href = href;
+            link.className = className || 'button secondary';
+            return link;
+        }
+
+        function makeActionButton(text, url, method, confirmText, successText, className) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = text;
+            button.className = className || 'button';
+
+            button.addEventListener('click', async function () {
+                if (confirmText && !window.confirm(confirmText)) {
+                    return;
+                }
+
+                button.disabled = true;
+
+                try {
+                    const response = await fetchWithAuth(url, { method: method });
+                    if (!response.ok) {
+                        throw new Error(await responseError(response));
+                    }
+
+                    await loadRoleData();
+                    showRoleMessage(successText || 'Готово', false);
+                } catch (error) {
+                    showRoleMessage(error.message || 'Не удалось выполнить действие', true);
+                    button.disabled = false;
+                }
+            });
+
+            return button;
+        }
+
+        function createStatusBadge(status) {
+            const badge = document.createElement('span');
+            badge.className = 'status status-' + status;
+            badge.textContent = statusNames[status] || 'Неизвестно';
+            return badge;
+        }
+
+        function createPaymentBadge(paymentStatus) {
+            const badge = document.createElement('span');
+            badge.className = 'payment' + (paymentStatus === 1 ? ' unpaid' : '');
+            badge.textContent = paymentNames[paymentStatus] || 'Оплата';
+            return badge;
+        }
+
+        function renderUsers(users) {
+            const panel = document.getElementById('users-panel');
+            panel.replaceChildren();
+
+            if (!users || users.length === 0) {
+                const empty = document.createElement('p');
+                empty.className = 'placeholder';
+                empty.textContent = 'Пользователей пока нет.';
+                panel.append(empty);
+                return;
+            }
+
+            users.forEach(function (user) {
                 const card = document.createElement('div');
                 card.className = 'user-card';
 
                 const info = document.createElement('div');
                 const name = document.createElement('strong');
-                name.textContent = user.first_name + ' ' + user.last_name;
-                const email = document.createElement('p');
-                email.textContent = user.email;
-                info.append(name, email);
+                name.textContent = userDisplayName(user);
+
+                const details = document.createElement('p');
+                details.textContent =
+                    (roleNames[user.role] || 'Роль ' + user.role) +
+                    ' · ' + user.email +
+                    ' · ' + user.phone;
+
+                info.append(name, details);
 
                 const editLink = document.createElement('a');
                 editLink.href = '/account?user_id=' + encodeURIComponent(user.user_id);
                 editLink.textContent = 'Редактировать';
 
                 card.append(info, editLink);
-                list.append(card);
+                panel.append(card);
             });
-
-            panel.append(list);
-            
         }
 
-        showHomePage().catch(() => {
+        function userDisplayName(user) {
+            return [
+                user.last_name,
+                user.first_name,
+                user.middle_name
+            ].filter(Boolean).join(' ') || 'Без имени';
+        }
+
+        function formatArea(value) {
+            const area = Number(value);
+            if (!Number.isFinite(area) || area <= 0) return '0 м²';
+
+            const squareMeters = area.toLocaleString('ru-RU', {
+                maximumFractionDigits: 1
+            });
+
+            if (area >= 10000) {
+                const hectares = (area / 10000).toLocaleString('ru-RU', {
+                    maximumFractionDigits: 2
+                });
+                return squareMeters + ' м² (' + hectares + ' га)';
+            }
+
+            return squareMeters + ' м²';
+        }
+
+        function formatMoney(value) {
+            return Number(value).toLocaleString('ru-RU', {
+                style: 'currency',
+                currency: 'RUB',
+                maximumFractionDigits: 0
+            });
+        }
+
+        function formatDateTime(value) {
+            if (!value) return '—';
+
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '—';
+
+            return date.toLocaleString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatDateRange(start, end) {
+            return formatDateTime(start) + ' — ' + formatDateTime(end);
+        }
+
+        showHomePage().catch(function () {
             document.getElementById('authMessage').textContent =
                 'Не удалось проверить авторизацию. Попробуйте обновить страницу.';
             document.getElementById('authMessage').hidden = false;
             showGuestPage();
         });
 
-        document.getElementById('logoutButton').addEventListener('click', () => {
+        document.getElementById('logoutButton').addEventListener('click', function () {
             clearAuthentication();
             window.location.href = '/auth/login';
         });
