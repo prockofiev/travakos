@@ -57,6 +57,20 @@ type CreateOrderRequest struct {
 	GrassCollection bool                    `json:"grass_collection"`
 }
 
+type UpdateOrderRequest struct {
+	Region          *string                 `json:"region"`
+	City            *string                 `json:"city"`
+	StreetAddress   *string                 `json:"street_address"`
+	Note            *string                 `json:"note"`
+	ExecStart       *time.Time              `json:"exec_start"`
+	ExecEnd         *time.Time              `json:"exec_end"`
+	Points          []repository.GeoPoint   `json:"points"`
+	ExclusionZones  [][]repository.GeoPoint `json:"exclusion_zones"`
+	MowingType      *int16                  `json:"mowing_type"`
+	GrassHeight     *int16                  `json:"grass_height"`
+	GrassCollection *bool                   `json:"grass_collection"`
+}
+
 func (h *OrderHandler) CalculatePrice(w http.ResponseWriter, r *http.Request) {
 	var req CalculateOrderRequest
 
@@ -103,20 +117,7 @@ func (h *OrderHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := validateCreateOrderRequest(&req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-
-	square := calculateOrderSquare(req.Points, req.ExclusionZones)
-	if square <= 0 {
-		http.Error(w, "Не удалось вычислить площадь зоны покоса", http.StatusBadRequest)
-		return
-	}
-
-	price := calculateOrderPrice(square, req.MowingType, req.GrassHeight, req.GrassCollection)
-
-	orderID, err := h.orders.CreateOrder(r.Context(), clientID, repository.CreateOrderInput{
+	input := repository.CreateOrderInput{
 		Region:          strings.TrimSpace(req.Region),
 		City:            strings.TrimSpace(req.City),
 		StreetAddress:   strings.TrimSpace(req.StreetAddress),
@@ -128,7 +129,27 @@ func (h *OrderHandler) Create(w http.ResponseWriter, r *http.Request) {
 		GrassCollection: req.GrassCollection,
 		ExecStart:       req.ExecStart,
 		ExecEnd:         req.ExecEnd,
-	}, square, price)
+	}
+
+	if err := validateOrderInput(input); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	if err := validateStartNotInPast(input.ExecStart); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	square := calculateOrderSquare(input.Points, input.ExclusionZones)
+	if square <= 0 {
+		http.Error(w, "Не удалось вычислить площадь зоны покоса", http.StatusBadRequest)
+		return
+	}
+
+	price := calculateOrderPrice(square, input.MowingType, input.GrassHeight, input.GrassCollection)
+
+	orderID, err := h.orders.CreateOrder(r.Context(), clientID, input, square, price)
 	if err != nil {
 		http.Error(w, "Ошибка создания заказа", http.StatusInternalServerError)
 		return
@@ -139,6 +160,174 @@ func (h *OrderHandler) Create(w http.ResponseWriter, r *http.Request) {
 		"price":    price,
 		"square":   square,
 		"message":  "Заказ успешно создан",
+	})
+}
+
+func (h *OrderHandler) Patch(w http.ResponseWriter, r *http.Request) {
+	orderID, err := parseOrderID(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	userID, role := getAuth(r)
+
+	order, err := h.orders.GetOrderByID(r.Context(), orderID)
+	if err != nil {
+		if errors.Is(err, repository.ErrOrderNotFound) {
+			http.Error(w, "Заказ не найден", http.StatusNotFound)
+			return
+		}
+
+		http.Error(w, "Ошибка получения заказа", http.StatusInternalServerError)
+		return
+	}
+
+	if role == 1 {
+		if order.ClientID != userID {
+			http.Error(w, "Недостаточно прав для изменения заказа", http.StatusForbidden)
+			return
+		}
+
+		if order.Status != repository.StatusProcessing && order.Status != repository.StatusPublished {
+			http.Error(w, "Нельзя изменить заказ в текущем статусе", http.StatusConflict)
+			return
+		}
+	} else if role != 3 {
+		http.Error(w, "Недостаточно прав для изменения заказа", http.StatusForbidden)
+		return
+	}
+
+	var req UpdateOrderRequest
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Некорректный JSON", http.StatusBadRequest)
+		return
+	}
+
+	input := repository.CreateOrderInput{
+		Region:          order.Region,
+		City:            order.City,
+		StreetAddress:   order.StreetAddress,
+		Note:            order.Note,
+		Points:          order.Points,
+		ExclusionZones:  order.ExclusionZones,
+		MowingType:      order.MowingType,
+		GrassHeight:     order.GrassHeight,
+		GrassCollection: order.GrassCollection,
+		ExecStart:       order.ExecStart,
+		ExecEnd:         order.ExecEnd,
+	}
+
+	if req.Region != nil {
+		input.Region = strings.TrimSpace(*req.Region)
+	}
+
+	if req.City != nil {
+		input.City = strings.TrimSpace(*req.City)
+	}
+
+	if req.StreetAddress != nil {
+		input.StreetAddress = strings.TrimSpace(*req.StreetAddress)
+	}
+
+	if req.Note != nil {
+		input.Note = strings.TrimSpace(*req.Note)
+	}
+
+	if req.ExecStart != nil {
+		input.ExecStart = *req.ExecStart
+	}
+
+	if req.ExecEnd != nil {
+		input.ExecEnd = *req.ExecEnd
+	}
+
+	if req.Points != nil {
+		input.Points = req.Points
+	}
+
+	if req.ExclusionZones != nil {
+		input.ExclusionZones = req.ExclusionZones
+	}
+
+	if req.MowingType != nil {
+		input.MowingType = *req.MowingType
+	}
+
+	if req.GrassHeight != nil {
+		input.GrassHeight = *req.GrassHeight
+	}
+
+	if req.GrassCollection != nil {
+		input.GrassCollection = *req.GrassCollection
+	}
+
+	if err := validateOrderInput(input); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	if req.ExecStart != nil &&
+		!req.ExecStart.Truncate(time.Minute).Equal(order.ExecStart.Truncate(time.Minute)) {
+		if err := validateStartNotInPast(input.ExecStart); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+	}
+
+	square := calculateOrderSquare(input.Points, input.ExclusionZones)
+	if square <= 0 {
+		http.Error(w, "Не удалось вычислить площадь зоны покоса", http.StatusBadRequest)
+		return
+	}
+
+	price := calculateOrderPrice(square, input.MowingType, input.GrassHeight, input.GrassCollection)
+
+	if err := h.orders.UpdateOrder(r.Context(), orderID, input, square, price); err != nil {
+		if errors.Is(err, repository.ErrOrderNotFound) {
+			http.Error(w, "Заказ не найден", http.StatusNotFound)
+			return
+		}
+
+		http.Error(w, "Ошибка обновления заказа", http.StatusInternalServerError)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"order_id": orderID,
+		"price":    price,
+		"square":   square,
+		"message":  "Заказ обновлён",
+	})
+}
+
+func (h *OrderHandler) Pay(w http.ResponseWriter, r *http.Request) {
+	orderID, err := parseOrderID(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	userID, role := getAuth(r)
+	if role != 1 {
+		http.Error(w, "Оплачивать заказы может только клиент", http.StatusForbidden)
+		return
+	}
+
+	if err := h.orders.PayOrder(r.Context(), orderID, userID); err != nil {
+		if errors.Is(err, repository.ErrOrderStatusConflict) {
+			http.Error(w, "Оплатить можно только выполненный и ещё не оплаченный заказ", http.StatusConflict)
+			return
+		}
+
+		http.Error(w, "Ошибка оплаты заказа", http.StatusInternalServerError)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"message":        "Заказ оплачен",
+		"payment_status": repository.PaymentPaid,
 	})
 }
 
@@ -359,58 +548,57 @@ func canViewOrder(role int16, userID int64, order repository.Order) bool {
 	}
 }
 
-func validateCreateOrderRequest(req *CreateOrderRequest) error {
-	req.Region = strings.TrimSpace(req.Region)
-	req.City = strings.TrimSpace(req.City)
-	req.StreetAddress = strings.TrimSpace(req.StreetAddress)
-	req.Note = strings.TrimSpace(req.Note)
-
-	if req.Region == "" {
+func validateOrderInput(input repository.CreateOrderInput) error {
+	if input.Region == "" {
 		return errors.New("Не указан регион")
 	}
 
-	if req.City == "" {
+	if input.City == "" {
 		return errors.New("Не указан город")
 	}
 
-	if req.StreetAddress == "" {
+	if input.StreetAddress == "" {
 		return errors.New("Не указана улица и дом")
 	}
 
-	if len([]rune(req.Region)) > maxOrderRegionLength {
+	if len([]rune(input.Region)) > maxOrderRegionLength {
 		return errors.New("Регион слишком длинный")
 	}
 
-	if len([]rune(req.City)) > maxOrderCityLength {
+	if len([]rune(input.City)) > maxOrderCityLength {
 		return errors.New("Город слишком длинный")
 	}
 
-	if len([]rune(req.StreetAddress)) > maxOrderStreetLength {
+	if len([]rune(input.StreetAddress)) > maxOrderStreetLength {
 		return errors.New("Улица и дом слишком длинные")
 	}
 
-	if len([]rune(req.Note)) > maxOrderNoteLength {
+	if len([]rune(input.Note)) > maxOrderNoteLength {
 		return errors.New("Комментарий слишком длинный")
 	}
 
-	if req.ExecStart.IsZero() || req.ExecEnd.IsZero() {
+	if input.ExecStart.IsZero() || input.ExecEnd.IsZero() {
 		return errors.New("Не указан диапазон времени выполнения")
 	}
 
-	if !req.ExecEnd.After(req.ExecStart) {
+	if !input.ExecEnd.After(input.ExecStart) {
 		return errors.New("Окончание работ должно быть позже начала")
 	}
 
-	if req.ExecStart.Before(time.Now().Add(-5 * time.Minute)) {
+	if err := validateOrderGeometry(input.Points, input.ExclusionZones); err != nil {
+		return err
+	}
+
+	if err := validateMowingParameters(input.MowingType, input.GrassHeight); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func validateStartNotInPast(start time.Time) error {
+	if start.Before(time.Now().Add(-5 * time.Minute)) {
 		return errors.New("Начало работ не может быть в прошлом")
-	}
-
-	if err := validateOrderGeometry(req.Points, req.ExclusionZones); err != nil {
-		return err
-	}
-
-	if err := validateMowingParameters(req.MowingType, req.GrassHeight); err != nil {
-		return err
 	}
 
 	return nil

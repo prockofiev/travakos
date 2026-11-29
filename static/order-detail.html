@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заказ — Травакос</title>
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+        :root {
+            --green: #198754;
+            --green-dark: #146c43;
+            --green-soft: #e8f3ed;
+            --red: #b02a37;
+            --border: #e5e5e5;
+            --bg: #f7f8f6;
+            --text: #222;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 8%;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header a {
+            color: var(--green);
+            text-decoration: none;
+        }
+
+        .brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 32px auto;
+            padding: 0 24px;
+        }
+
+        h1,
+        h2 {
+            color: var(--green);
+        }
+
+        h1 {
+            margin: 0;
+        }
+
+        .page-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            padding: 20px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .card h2 {
+            margin-top: 0;
+        }
+
+        .map-card {
+            position: relative;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        #map {
+            width: 100%;
+            height: 520px;
+            min-height: 360px;
+        }
+
+        .map-badge {
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            z-index: 500;
+            padding: 8px 12px;
+            color: #fff;
+            background: rgba(20, 108, 67, 0.92);
+            border-radius: 7px;
+            font-size: 0.92rem;
+            pointer-events: none;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 9px 14px;
+            margin: 0;
+        }
+
+        .details dt {
+            color: #667;
+        }
+
+        .details dd {
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 16px;
+            color: #fff;
+            background: var(--green);
+            border: 0;
+            border-radius: 4px;
+            font: inherit;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .button:hover {
+            background: var(--green-dark);
+        }
+
+        .button.secondary {
+            color: var(--green);
+            background: #fff;
+            border: 1px solid var(--green);
+        }
+
+        .button.secondary:hover {
+            background: var(--green-soft);
+        }
+
+        .button.danger {
+            background: var(--red);
+        }
+
+        .button.danger:hover {
+            background: #842029;
+        }
+
+        .button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status,
+        .payment {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .status-1 {
+            color: #444;
+            background: #eee;
+        }
+
+        .status-2 {
+            color: #1d4ed8;
+            background: #dbeafe;
+        }
+
+        .status-3 {
+            color: #856404;
+            background: #fff3cd;
+        }
+
+        .status-4 {
+            color: #084298;
+            background: #cfe2ff;
+        }
+
+        .status-5 {
+            color: #0f5132;
+            background: #d1e7dd;
+        }
+
+        .status-6 {
+            color: #842029;
+            background: #f8d7da;
+        }
+
+        .payment {
+            color: #0f5132;
+            background: var(--green-soft);
+        }
+
+        .payment.unpaid {
+            color: #856404;
+            background: #fff3cd;
+        }
+
+        .message {
+            margin-top: 16px;
+            padding: 12px 14px;
+            color: var(--green-dark);
+            background: var(--green-soft);
+            border-radius: 8px;
+        }
+
+        .message.error {
+            color: #842029;
+            background: #f8d7da;
+        }
+
+        .placeholder {
+            color: #666;
+        }
+
+        .edit-panel,
+        .review-panel {
+            margin-top: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .form-grid .wide {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            margin-top: 6px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font: inherit;
+            background: #fff;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #86cfae;
+            box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .hint {
+            margin-top: 14px;
+            padding: 10px 12px;
+            color: #4a5a52;
+            background: #f8fbf9;
+            border-left: 3px solid var(--green);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .review-view {
+            margin-bottom: 14px;
+            padding: 14px;
+            background: #f8fbf9;
+            border: 1px solid #d7eadf;
+            border-radius: 8px;
+        }
+
+        .review-view strong {
+            color: var(--green-dark);
+        }
+
+        .review-view p {
+            margin: 8px 0 0;
+            white-space: pre-wrap;
+        }
+
+        .review-date {
+            color: #667;
+            font-size: 0.86rem;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            #map {
+                height: 380px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .form-grid,
+            .details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a class="brand" href="/">Травакос</a>
+        <a href="/">На главную</a>
+    </header>
+
+    <main>
+        <p id="message" class="message" role="status" hidden></p>
+
+        <div id="orderContent" hidden>
+            <div class="page-head">
+                <div>
+                    <h1 id="orderTitle">Заказ</h1>
+                    <div id="orderBadges" class="badges"></div>
+                </div>
+                <a class="button secondary" href="/">На главную</a>
+            </div>
+
+            <div class="layout">
+                <section class="card map-card" aria-label="Карта зоны заказа">
+                    <div id="map"></div>
+                    <div class="map-badge">
+                        Площадь: <span id="mapArea">0 м²</span>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h2>Данные заказа</h2>
+                    <dl id="orderDetails" class="details"></dl>
+                    <div id="orderActions" class="actions"></div>
+                </section>
+            </div>
+
+            <section id="editPanel" class="card edit-panel" hidden>
+                <h2>Редактирование заказа</h2>
+
+                <form id="editForm" novalidate>
+                    <div class="form-grid">
+                        <label class="wide">
+                            Улица, дом, корпус, квартира
+                            <input id="editStreetAddress" name="street_address" required>
+                        </label>
+
+                        <label>
+                            Начало работ
+                            <input id="editExecStart" name="exec_start" type="datetime-local" required>
+                        </label>
+
+                        <label>
+                            Окончание работ
+                            <input id="editExecEnd" name="exec_end" type="datetime-local" required>
+                        </label>
+
+                        <label>
+                            Тип покоса
+                            <select id="editMowingType" name="mowing_type" required>
+                                <option value="1">Грубый (трактор/триммер)</option>
+                                <option value="2">Бережливый (газонокосилка)</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Высота травы
+                            <select id="editGrassHeight" name="grass_height" required>
+                                <option value="1">до 15 см</option>
+                                <option value="2">до 50 см</option>
+                                <option value="3">до 100 см</option>
+                                <option value="4">более 100 см</option>
+                            </select>
+                        </label>
+
+                        <label class="wide">
+                            Сбор травы
+                            <select id="editGrassCollection" name="grass_collection" required>
+                                <option value="yes">Со сбором травы</option>
+                                <option value="no">Без сбора травы</option>
+                            </select>
+                        </label>
+
+                        <label class="wide">
+                            Комментарий
+                            <textarea id="editNote" name="note" maxlength="1000"></textarea>
+                        </label>
+                    </div>
+
+                    <p class="hint">
+                        Границы зоны покоса и исключённые объекты на этой странице не редактируются.
+                    </p>
+
+                    <div id="editError" class="message error" hidden></div>
+
+                    <div class="actions">
+                        <button class="button" type="submit">Сохранить</button>
+                        <button id="cancelEditButton" class="button secondary" type="button">Отмена</button>
+                    </div>
+                </form>
+            </section>
+
+            <section id="review" class="card review-panel">
+                <h2>Отзыв</h2>
+
+                <div id="reviewView" class="review-view" hidden></div>
+                <p id="reviewEmpty" class="placeholder">Отзыв пока не оставлен.</p>
+
+                <form id="reviewForm" hidden novalidate>
+                    <div class="form-grid">
+                        <label>
+                            Оценка
+                            <select id="reviewGrade" required>
+                                <option value="5">5 — отлично</option>
+                                <option value="4">4 — хорошо</option>
+                                <option value="3">3 — нормально</option>
+                                <option value="2">2 — плохо</option>
+                                <option value="1">1 — очень плохо</option>
+                            </select>
+                        </label>
+                        <label class="wide">
+                            Текст отзыва
+                            <textarea id="reviewText" maxlength="2000" required></textarea>
+                        </label>
+                    </div>
+
+                    <div id="reviewError" class="message error" hidden></div>
+
+                    <div class="actions">
+                        <button class="button" type="submit">Сохранить отзыв</button>
+                        <button id="cancelReviewButton" class="button secondary" type="button" hidden>
+                            Отмена
+                        </button>
+                    </div>
+                </form>
+
+                <div id="reviewActions" class="actions" hidden></div>
+            </section>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        const statusNames = {
+            1: 'В обработке',
+            2: 'Опубликован',
+            3: 'Принят в работу',
+            4: 'Выполняется',
+            5: 'Выполнен',
+            6: 'Не выполнен'
+        };
+
+        const paymentNames = {
+            1: 'Не оплачен',
+            2: 'Оплачен',
+            3: 'Возврат'
+        };
+
+        const mowingNames = {
+            1: 'Грубый (трактор/триммер)',
+            2: 'Бережливый (газонокосилка)'
+        };
+
+        const heightNames = {
+            1: 'до 15 см',
+            2: 'до 50 см',
+            3: 'до 100 см',
+            4: 'более 100 см'
+        };
+
+        const roleNames = {
+            1: 'Клиент',
+            2: 'Мастер',
+            3: 'Администратор'
+        };
+
+        let currentRole = null;
+        let currentUserID = null;
+        let orderID = null;
+        let currentOrder = null;
+        let currentReview = null;
+        let editingReviewID = null;
+        let usersById = new Map();
+        let map = null;
+        let mapLayer = null;
+
+        function parseToken(token) {
+            try {
+                const payload = token.split('.')[1]
+                    .replace(/-/g, '+')
+                    .replace(/_/g, '/');
+                const paddedPayload = payload + '='.repeat((4 - payload.length % 4) % 4);
+                return JSON.parse(atob(paddedPayload));
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function clearAuthentication() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            localStorage.removeItem('user_role');
+        }
+
+        function redirectToLogin() {
+            clearAuthentication();
+            window.location.replace('/auth/login');
+        }
+
+        async function refreshAccessToken() {
+            const refreshToken = localStorage.getItem('refresh_token');
+            if (!refreshToken) return false;
+
+            const response = await fetch('/auth/refresh', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ refresh_token: refreshToken })
+            });
+
+            if (!response.ok) return false;
+
+            const tokens = await response.json();
+            if (!tokens.access_token || !tokens.refresh_token) return false;
+
+            localStorage.setItem('access_token', tokens.access_token);
+            localStorage.setItem('refresh_token', tokens.refresh_token);
+            return true;
+        }
+
+        async function fetchWithAuth(url, options) {
+            options = options || {};
+
+            async function sendRequest() {
+                return fetch(url, {
+                    ...options,
+                    headers: {
+                        ...(options.headers || {}),
+                        'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+                    }
+                });
+            }
+
+            let response = await sendRequest();
+
+            if (response.status === 401) {
+                if (!(await refreshAccessToken())) {
+                    redirectToLogin();
+                    return response;
+                }
+
+                response = await sendRequest();
+
+                if (response.status === 401) {
+                    redirectToLogin();
+                }
+            }
+
+            return response;
+        }
+
+        async function responseError(response) {
+            const text = await response.text();
+            return text || 'Не удалось выполнить запрос';
+        }
+
+        function showMessage(text, isError) {
+            const element = document.getElementById('message');
+            element.textContent = text || '';
+            element.className = 'message' + (isError ? ' error' : '');
+            element.hidden = !text;
+        }
+
+        function showFormError(elementID, text) {
+            const element = document.getElementById(elementID);
+            element.textContent = text || '';
+            element.hidden = !text;
+        }
+
+        function parseOrderIDFromPath() {
+            const match = window.location.pathname.match(/^\/orders\/(\d+)\/view\/?$/);
+            if (!match) return null;
+
+            const id = Number(match[1]);
+            return Number.isInteger(id) && id > 0 ? id : null;
+        }
+
+        async function initPage() {
+            let accessToken = localStorage.getItem('access_token');
+            let claims = accessToken ? parseToken(accessToken) : null;
+
+            if (accessToken && (!claims || !claims.exp || claims.exp * 1000 <= Date.now())) {
+                if (!(await refreshAccessToken())) {
+                    redirectToLogin();
+                    return;
+                }
+
+                accessToken = localStorage.getItem('access_token');
+                claims = accessToken ? parseToken(accessToken) : null;
+            }
+
+            if (!claims || !roleNames[claims.role]) {
+                redirectToLogin();
+                return;
+            }
+
+            currentRole = claims.role;
+            currentUserID = claims.user_id;
+            orderID = parseOrderIDFromPath();
+
+            if (!orderID) {
+                showMessage('Некорректный номер заказа.', true);
+                return;
+            }
+
+            if (currentRole === 3) {
+                await loadUsers();
+            }
+
+            await loadOrder();
+
+            if (new URLSearchParams(window.location.search).get('edit') === '1' && canEditOrder()) {
+                showEditForm();
+            }
+        }
+
+        async function loadUsers() {
+            const response = await fetchWithAuth('/users');
+            if (!response.ok) return;
+
+            const users = await response.json();
+            usersById = new Map();
+            users.forEach(function (user) {
+                usersById.set(user.user_id, user);
+            });
+        }
+
+        async function loadOrder() {
+            showMessage('', false);
+
+            const response = await fetchWithAuth('/orders/' + orderID);
+            if (!response.ok) {
+                showMessage(await responseError(response), true);
+                return;
+            }
+
+            currentOrder = await response.json();
+
+            const reviewResponse = await fetchWithAuth('/orders/' + orderID + '/reviews');
+            if (reviewResponse.ok) {
+                currentReview = await reviewResponse.json();
+            } else {
+                currentReview = null;
+            }
+
+            renderOrder();
+        }
+
+        function renderOrder() {
+            const order = currentOrder;
+
+            document.getElementById('orderContent').hidden = false;
+            document.getElementById('orderTitle').textContent = 'Заказ #' + order.order_id;
+
+            const badges = document.getElementById('orderBadges');
+            badges.replaceChildren();
+            badges.append(createStatusBadge(order.status), createPaymentBadge(order.payment_status));
+
+            renderDetails(order);
+            renderMap(order);
+            renderActions(order);
+            fillEditForm(order);
+            renderReview(order);
+
+            document.getElementById('mapArea').textContent = formatArea(order.square);
+        }
+
+        function renderDetails(order) {
+            const details = document.getElementById('orderDetails');
+            details.replaceChildren();
+
+            const rows = [
+                ['Статус', statusNames[order.status] || '—'],
+                ['Оплата', paymentNames[order.payment_status] || '—'],
+                ['Адрес', [order.region, order.city, order.street_address].filter(Boolean).join(', ')],
+                ['Время', formatDateRange(order.exec_start, order.exec_end)],
+                ['Площадь', formatArea(order.square)],
+                ['Стоимость', formatMoney(order.price)],
+                ['Тип покоса', mowingNames[order.mowing_type] || '—'],
+                ['Высота травы', heightNames[order.grass_height] || '—'],
+                ['Сбор травы', order.grass_collection ? 'Да' : 'Нет'],
+                ['Исключённых объектов', String((order.exclusion_zones || []).length)],
+                ['Клиент', order.client_name || userLabel(order.client_id)],
+                ['Мастер', order.master_id ? (order.master_name || userLabel(order.master_id)) : 'Не назначен'],
+                ['Создан', formatDateTime(order.date)],
+                ['Комментарий', order.note || '—']
+            ];
+
+            rows.forEach(function (row) {
+                const dt = document.createElement('dt');
+                dt.textContent = row[0];
+
+                const dd = document.createElement('dd');
+                dd.textContent = row[1];
+
+                details.append(dt, dd);
+            });
+        }
+
+        function userLabel(userID) {
+            const user = usersById.get(userID);
+            if (user) {
+                return userDisplayName(user);
+            }
+
+            return '#' + userID;
+        }
+
+        function userDisplayName(user) {
+            return [
+                user.last_name,
+                user.first_name,
+                user.middle_name
+            ].filter(Boolean).join(' ') || 'Без имени';
+        }
+
+        function renderMap(order) {
+            if (!map) {
+                map = L.map('map', {
+                    zoomControl: true,
+                    doubleClickZoom: false
+                });
+
+                map.attributionControl.setPrefix(
+                    '<a href="https://leafletjs.com" title="A JavaScript library for interactive maps">Leaflet</a>'
+                );
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                }).addTo(map);
+
+                mapLayer = L.layerGroup().addTo(map);
+            }
+
+            mapLayer.clearLayers();
+
+            const points = (order.points || []).map(function (point) {
+                return [point.lat, point.lng];
+            });
+
+            if (points.length >= 3) {
+                L.polygon(points, {
+                    color: '#198754',
+                    weight: 3,
+                    fillColor: '#198754',
+                    fillOpacity: 0.22
+                }).addTo(mapLayer);
+
+                points.forEach(function (point) {
+                    L.circleMarker(point, {
+                        radius: 5,
+                        color: '#198754',
+                        fillColor: '#fff',
+                        fillOpacity: 1,
+                        weight: 2
+                    }).addTo(mapLayer);
+                });
+            }
+
+            (order.exclusion_zones || []).forEach(function (zone) {
+                const zonePoints = zone.map(function (point) {
+                    return [point.lat, point.lng];
+                });
+
+                if (zonePoints.length >= 3) {
+                    L.polygon(zonePoints, {
+                        color: '#b02a37',
+                        weight: 2,
+                        fillColor: '#b02a37',
+                        fillOpacity: 0.18,
+                        dashArray: '5 5'
+                    }).addTo(mapLayer);
+                }
+            });
+
+            if (points.length > 0) {
+                map.fitBounds(L.latLngBounds(points).pad(0.15));
+            } else {
+                map.setView([55.751244, 37.618423], 13);
+            }
+
+            window.setTimeout(function () {
+                map.invalidateSize();
+            }, 100);
+        }
+
+        function canEditOrder() {
+            if (!currentOrder) return false;
+
+            if (currentRole === 3) return true;
+
+            return currentRole === 1 &&
+                currentOrder.client_id === currentUserID &&
+                (currentOrder.status === 1 || currentOrder.status === 2);
+        }
+
+        function canDeleteOrder() {
+            if (!currentOrder) return false;
+
+            if (currentRole === 3) return true;
+
+            return currentRole === 1 &&
+                currentOrder.client_id === currentUserID &&
+                (currentOrder.status === 1 || currentOrder.status === 2);
+        }
+
+        function renderActions(order) {
+            const panel = document.getElementById('orderActions');
+            panel.replaceChildren();
+
+            if (currentRole === 1 && order.client_id === currentUserID) {
+                if (order.status === 1) {
+                    panel.append(actionButton(
+                        'Опубликовать',
+                        '/orders/' + order.order_id + '/publish',
+                        'POST',
+                        null,
+                        'Заказ опубликован'
+                    ));
+                }
+
+                if (canEditOrder()) {
+                    panel.append(actionButton('Изменить', null, null, null, null, function () {
+                        showEditForm();
+                    }, 'button secondary'));
+                }
+
+                if (order.status === 5 && order.payment_status === 1) {
+                    panel.append(actionButton(
+                        'Оплатить',
+                        '/orders/' + order.order_id + '/payment',
+                        'POST',
+                        'Оплатить заказ?',
+                        'Заказ оплачен'
+                    ));
+                }
+
+                if (canDeleteOrder()) {
+                    panel.append(actionButton(
+                        'Удалить',
+                        '/orders/' + order.order_id,
+                        'DELETE',
+                        'Удалить заказ?',
+                        'Заказ удалён',
+                        null,
+                        'button danger'
+                    ));
+                }
+            } else if (currentRole === 2) {
+                if (order.status === 2 && !order.master_id) {
+                    panel.append(actionButton(
+                        'Принять заказ',
+                        '/orders/' + order.order_id + '/accept',
+                        'POST',
+                        'Принять заказ в работу?',
+                        'Заказ принят'
+                    ));
+                }
+
+                if (order.status === 3 && order.master_id === currentUserID) {
+                    panel.append(actionButton(
+                        'Начать выполнение',
+                        '/orders/' + order.order_id + '/start',
+                        'POST',
+                        'Начать выполнение заказа?',
+                        'Выполнение начато'
+                    ));
+                }
+
+                if (order.status === 4 && order.master_id === currentUserID) {
+                    panel.append(actionButton(
+                        'Завершить заказ',
+                        '/orders/' + order.order_id + '/complete',
+                        'POST',
+                        'Завершить заказ?',
+                        'Заказ завершён'
+                    ));
+                }
+            } else if (currentRole === 3) {
+                if (canEditOrder()) {
+                    panel.append(actionButton('Изменить', null, null, null, null, function () {
+                        showEditForm();
+                    }, 'button secondary'));
+                }
+
+                panel.append(actionButton(
+                    'Удалить',
+                    '/orders/' + order.order_id,
+                    'DELETE',
+                    'Удалить заказ?',
+                    'Заказ удалён',
+                    null,
+                    'button danger'
+                ));
+            }
+        }
+
+        function actionButton(text, url, method, confirmText, successText, customHandler, className) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = text;
+            button.className = className || 'button';
+
+            button.addEventListener('click', async function () {
+                if (confirmText && !window.confirm(confirmText)) {
+                    return;
+                }
+
+                if (customHandler) {
+                    customHandler();
+                    return;
+                }
+
+                button.disabled = true;
+
+                try {
+                    const response = await fetchWithAuth(url, { method: method });
+                    if (!response.ok) {
+                        throw new Error(await responseError(response));
+                    }
+
+                    if (method === 'DELETE' && url === '/orders/' + orderID) {
+                        window.location.href = '/';
+                        return;
+                    }
+
+                    await loadOrder();
+                    showMessage(successText || 'Готово', false);
+                } catch (error) {
+                    showMessage(error.message || 'Не удалось выполнить действие', true);
+                    button.disabled = false;
+                }
+            });
+
+            return button;
+        }
+
+        function fillEditForm(order) {
+            document.getElementById('editStreetAddress').value = order.street_address || '';
+            document.getElementById('editExecStart').value = toLocalDateTimeInput(order.exec_start);
+            document.getElementById('editExecEnd').value = toLocalDateTimeInput(order.exec_end);
+            document.getElementById('editMowingType').value = String(order.mowing_type);
+            document.getElementById('editGrassHeight').value = String(order.grass_height);
+            document.getElementById('editGrassCollection').value = order.grass_collection ? 'yes' : 'no';
+            document.getElementById('editNote').value = order.note || '';
+            showFormError('editError', '');
+        }
+
+        function showEditForm() {
+            if (!canEditOrder()) return;
+
+            document.getElementById('editPanel').hidden = false;
+            document.getElementById('editPanel').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        function hideEditForm() {
+            document.getElementById('editPanel').hidden = true;
+            showFormError('editError', '');
+        }
+
+        async function saveEditForm(event) {
+            event.preventDefault();
+
+            const streetAddress = document.getElementById('editStreetAddress').value.trim();
+            const execStart = document.getElementById('editExecStart').value;
+            const execEnd = document.getElementById('editExecEnd').value;
+
+            if (!streetAddress) {
+                showFormError('editError', 'Укажите улицу и дом.');
+                return;
+            }
+
+            if (!execStart || !execEnd) {
+                showFormError('editError', 'Укажите начало и окончание работ.');
+                return;
+            }
+
+            if (new Date(execEnd) <= new Date(execStart)) {
+                showFormError('editError', 'Окончание работ должно быть позже начала.');
+                return;
+            }
+
+            const payload = {
+                street_address: streetAddress,
+                exec_start: new Date(execStart).toISOString(),
+                exec_end: new Date(execEnd).toISOString(),
+                mowing_type: Number(document.getElementById('editMowingType').value),
+                grass_height: Number(document.getElementById('editGrassHeight').value),
+                grass_collection: document.getElementById('editGrassCollection').value === 'yes',
+                note: document.getElementById('editNote').value.trim()
+            };
+
+            try {
+                const response = await fetchWithAuth('/orders/' + orderID, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(await responseError(response));
+                }
+
+                hideEditForm();
+                await loadOrder();
+                showMessage('Заказ обновлён.', false);
+            } catch (error) {
+                showFormError('editError', error.message || 'Не удалось сохранить заказ.');
+            }
+        }
+
+        function renderReview(order) {
+            const view = document.getElementById('reviewView');
+            const empty = document.getElementById('reviewEmpty');
+            const form = document.getElementById('reviewForm');
+            const actions = document.getElementById('reviewActions');
+
+            view.replaceChildren();
+            actions.replaceChildren();
+            form.hidden = true;
+            editingReviewID = null;
+            showFormError('reviewError', '');
+
+            if (currentReview) {
+                view.hidden = false;
+                empty.hidden = true;
+                view.append(createReviewView(currentReview));
+
+                if (canEditReview()) {
+                    actions.hidden = false;
+                    actions.append(actionButton(
+                        'Изменить отзыв',
+                        null,
+                        null,
+                        null,
+                        null,
+                        function () {
+                            openReviewForm(currentReview);
+                        },
+                        'button secondary'
+                    ));
+                    actions.append(actionButton(
+                        'Удалить отзыв',
+                        '/reviews/' + currentReview.review_id,
+                        'DELETE',
+                        'Удалить отзыв?',
+                        'Отзыв удалён',
+                        null,
+                        'button danger'
+                    ));
+                } else {
+                    actions.hidden = true;
+                }
+
+                return;
+            }
+
+            view.hidden = true;
+
+            if (canCreateReview()) {
+                empty.hidden = true;
+                openReviewForm(null);
+            } else {
+                empty.hidden = false;
+                actions.hidden = true;
+                form.hidden = true;
+            }
+        }
+
+        function createReviewView(review) {
+            const wrapper = document.createElement('div');
+
+            const title = document.createElement('strong');
+            title.textContent = 'Оценка: ' + review.grade + ' / 5';
+
+            const date = document.createElement('div');
+            date.className = 'review-date';
+            date.textContent = formatDateTime(review.date);
+
+            const text = document.createElement('p');
+            text.textContent = review.review;
+
+            wrapper.append(title, date, text);
+
+            return wrapper;
+        }
+
+        function canCreateReview() {
+            return currentRole === 1 &&
+                currentOrder &&
+                currentOrder.client_id === currentUserID &&
+                currentOrder.master_id &&
+                (currentOrder.status === 5 || currentOrder.status === 6) &&
+                !currentReview;
+        }
+
+        function canEditReview() {
+            if (!currentReview) return false;
+
+            if (currentRole === 3) return true;
+
+            return currentRole === 1 && currentReview.client_id === currentUserID;
+        }
+
+        function openReviewForm(review) {
+            const form = document.getElementById('reviewForm');
+            const cancel = document.getElementById('cancelReviewButton');
+
+            editingReviewID = review ? review.review_id : null;
+
+            document.getElementById('reviewGrade').value = review ? String(review.grade) : '5';
+            document.getElementById('reviewText').value = review ? review.review : '';
+            document.getElementById('reviewEmpty').hidden = true;
+            document.getElementById('reviewView').hidden = true;
+            document.getElementById('reviewActions').hidden = true;
+
+            form.hidden = false;
+            cancel.hidden = false;
+            showFormError('reviewError', '');
+
+            form.scrollIntoView({
+                behavior: 'smooth',
+                block: 'nearest'
+            });
+        }
+
+        function closeReviewForm() {
+            document.getElementById('reviewForm').hidden = true;
+            editingReviewID = null;
+            showFormError('reviewError', '');
+
+            if (currentReview) {
+                renderReview(currentOrder);
+                return;
+            }
+
+            document.getElementById('reviewView').hidden = true;
+            document.getElementById('reviewEmpty').hidden = false;
+            document.getElementById('reviewActions').hidden = true;
+        }
+
+        async function saveReview(event) {
+            event.preventDefault();
+
+            const grade = Number(document.getElementById('reviewGrade').value);
+            const text = document.getElementById('reviewText').value.trim();
+
+            if (!text) {
+                showFormError('reviewError', 'Напишите текст отзыва.');
+                return;
+            }
+
+            const url = editingReviewID
+                ? '/reviews/' + editingReviewID
+                : '/orders/' + orderID + '/reviews';
+
+            const method = editingReviewID ? 'PATCH' : 'POST';
+
+            try {
+                const response = await fetchWithAuth(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        grade: grade,
+                        review: text
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(await responseError(response));
+                }
+
+                document.getElementById('reviewForm').hidden = true;
+                editingReviewID = null;
+                await loadOrder();
+                showMessage('Отзыв сохранён.', false);
+            } catch (error) {
+                showFormError('reviewError', error.message || 'Не удалось сохранить отзыв.');
+            }
+        }
+
+        function createStatusBadge(status) {
+            const badge = document.createElement('span');
+            badge.className = 'status status-' + status;
+            badge.textContent = statusNames[status] || 'Неизвестно';
+            return badge;
+        }
+
+        function createPaymentBadge(paymentStatus) {
+            const badge = document.createElement('span');
+            badge.className = 'payment' + (paymentStatus === 1 ? ' unpaid' : '');
+            badge.textContent = paymentNames[paymentStatus] || 'Оплата';
+            return badge;
+        }
+
+        function formatArea(value) {
+            const area = Number(value);
+            if (!Number.isFinite(area) || area <= 0) return '0 м²';
+
+            const squareMeters = area.toLocaleString('ru-RU', {
+                maximumFractionDigits: 1
+            });
+
+            if (area >= 10000) {
+                const hectares = (area / 10000).toLocaleString('ru-RU', {
+                    maximumFractionDigits: 2
+                });
+                return squareMeters + ' м² (' + hectares + ' га)';
+            }
+
+            return squareMeters + ' м²';
+        }
+
+        function formatMoney(value) {
+            return Number(value).toLocaleString('ru-RU', {
+                style: 'currency',
+                currency: 'RUB',
+                maximumFractionDigits: 0
+            });
+        }
+
+        function formatDateTime(value) {
+            if (!value) return '—';
+
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '—';
+
+            return date.toLocaleString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatDateRange(start, end) {
+            return formatDateTime(start) + ' — ' + formatDateTime(end);
+        }
+
+        function toLocalDateTimeInput(value) {
+            if (!value) return '';
+
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '';
+
+            function pad(number) {
+                return String(number).padStart(2, '0');
+            }
+
+            return (
+                date.getFullYear() + '-' +
+                pad(date.getMonth() + 1) + '-' +
+                pad(date.getDate()) + 'T' +
+                pad(date.getHours()) + ':' +
+                pad(date.getMinutes())
+            );
+        }
+
+        document.getElementById('editForm').addEventListener('submit', saveEditForm);
+        document.getElementById('cancelEditButton').addEventListener('click', hideEditForm);
+        document.getElementById('reviewForm').addEventListener('submit', saveReview);
+        document.getElementById('cancelReviewButton').addEventListener('click', closeReviewForm);
+
+        initPage().catch(function () {
+            showMessage('Не удалось загрузить заказ. Попробуйте обновить страницу.', true);
+        });
+    </script>
+</body>
+</html>

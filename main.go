@@ -40,6 +40,8 @@ func main() {
 	authHandler := handlers.NewAuthHandler(userRepository)
 	orderRepository := repository.NewOrderRepository(pool)
 	orderHandler := handlers.NewOrderHandler(orderRepository)
+	reviewRepository := repository.NewReviewRepository(pool)
+	reviewHandler := handlers.NewReviewHandler(reviewRepository, orderRepository)
 
 	http.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "./static/favicon.ico")
@@ -74,14 +76,27 @@ func main() {
 	http.HandleFunc("GET /orders", middleware.RequireRole(1, 2, 3)(orderHandler.GetOrders))
 	http.HandleFunc("POST /orders", middleware.RequireRole(1)(orderHandler.Create))
 	http.HandleFunc("GET /orders/{id}", middleware.RequireRole(1, 2, 3)(orderHandler.GetOrderByID))
+	http.HandleFunc("PATCH /orders/{id}", middleware.RequireRole(1, 3)(orderHandler.Patch))
 	http.HandleFunc("DELETE /orders/{id}", middleware.RequireRole(1, 3)(orderHandler.DeleteOrderByID))
 	http.HandleFunc("POST /orders/{id}/publish", middleware.RequireRole(1)(orderHandler.Publish))
 	http.HandleFunc("POST /orders/{id}/accept", middleware.RequireRole(2)(orderHandler.Accept))
 	http.HandleFunc("POST /orders/{id}/start", middleware.RequireRole(2)(orderHandler.Start))
 	http.HandleFunc("POST /orders/{id}/complete", middleware.RequireRole(2)(orderHandler.Complete))
+	http.HandleFunc("POST /orders/{id}/payment", middleware.RequireRole(1)(orderHandler.Pay))
+
+	http.HandleFunc("GET /masters/{user_id}/reviews", middleware.RequireRole(1, 2, 3)(reviewHandler.GetByMaster))
+	http.HandleFunc("GET /orders/{order_id}/reviews", middleware.RequireRole(1, 2, 3)(reviewHandler.GetByOrder))
+	http.HandleFunc("POST /orders/{order_id}/reviews", middleware.RequireRole(1)(reviewHandler.Create))
+	http.HandleFunc("GET /reviews/{review_id}", middleware.RequireRole(1, 2, 3)(reviewHandler.GetByID))
+	http.HandleFunc("PATCH /reviews/{review_id}", middleware.RequireRole(1, 3)(reviewHandler.Patch))
+	http.HandleFunc("DELETE /reviews/{review_id}", middleware.RequireRole(1, 3)(reviewHandler.Delete))
 
 	http.HandleFunc("GET /orders/create", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "./static/order-create.html")
+	})
+
+	http.HandleFunc("GET /orders/{id}/view", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./static/order-detail.html")
 	})
 
 	err = http.ListenAndServe(":8080", nil)

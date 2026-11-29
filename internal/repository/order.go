@@ -58,6 +58,8 @@ type Order struct {
 	ExecStart       time.Time    `json:"exec_start"`
 	ExecEnd         time.Time    `json:"exec_end"`
 	PaymentStatus   int16        `json:"payment_status"`
+	ClientName      string       `json:"client_name"`
+	MasterName      string       `json:"master_name"`
 	ExclusionZones  [][]GeoPoint `json:"exclusion_zones"`
 }
 
@@ -86,24 +88,32 @@ func NewOrderRepository(db *pgxpool.Pool) *OrderRepository {
 }
 
 const orderSelectColumns = `
-	order_id,
-	date,
-	region,
-	city,
-	street_address,
-	points,
-	square,
-	price,
-	client_id,
-	master_id,
-	status,
-	COALESCE(note, ''),
-	mowing_type,
-	grass_height,
-	grass_collection,
-	exec_start,
-	exec_end,
-	payment_status
+	o.order_id,
+	o.date,
+	o.region,
+	o.city,
+	o.street_address,
+	o.points,
+	o.square,
+	o.price,
+	o.client_id,
+	o.master_id,
+	o.status,
+	COALESCE(o.note, ''),
+	o.mowing_type,
+	o.grass_height,
+	o.grass_collection,
+	o.exec_start,
+	o.exec_end,
+	o.payment_status,
+	COALESCE(TRIM(BOTH ' ' FROM c.last_name || ' ' || c.first_name || ' ' || COALESCE(c.middle_name, '')), ''),
+	COALESCE(TRIM(BOTH ' ' FROM m.last_name || ' ' || m.first_name || ' ' || COALESCE(m.middle_name, '')), '')
+`
+
+const orderFromClause = `
+	FROM orders o
+	LEFT JOIN users c ON c.user_id = o.client_id
+	LEFT JOIN users m ON m.user_id = o.master_id
 `
 
 func (r *OrderRepository) CreateOrder(ctx context.Context, clientID int64, input CreateOrderInput, square, price float64) (int64, error) {
@@ -187,6 +197,88 @@ func (r *OrderRepository) CreateOrder(ctx context.Context, clientID int64, input
 	return orderID, nil
 }
 
+func (r *OrderRepository) UpdateOrder(ctx context.Context, orderID int64, input CreateOrderInput, square, price float64) error {
+	pointsJSON, err := json.Marshal(input.Points)
+	if err != nil {
+		return fmt.Errorf("Ошибка сериализации точек заказа: %w", err)
+	}
+
+	var note any
+	if input.Note != "" {
+		note = input.Note
+	}
+
+	tx, err := r.db.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("Ошибка начала транзакции: %w", err)
+	}
+
+	defer tx.Rollback(ctx)
+
+	tag, err := tx.Exec(ctx, `
+		UPDATE orders
+		SET region = $1,
+		    city = $2,
+		    street_address = $3,
+		    points = $4,
+		    square = $5,
+		    price = $6,
+		    note = $7,
+		    mowing_type = $8,
+		    grass_height = $9,
+		    grass_collection = $10,
+		    exec_start = $11,
+		    exec_end = $12
+		WHERE order_id = $13
+	`,
+		input.Region,
+		input.City,
+		input.StreetAddress,
+		string(pointsJSON),
+		square,
+		price,
+		note,
+		input.MowingType,
+		input.GrassHeight,
+		input.GrassCollection,
+		input.ExecStart,
+		input.ExecEnd,
+		orderID,
+	)
+	if err != nil {
+		return fmt.Errorf("Ошибка обновления заказа: %w", err)
+	}
+
+	if tag.RowsAffected() == 0 {
+		return ErrOrderNotFound
+	}
+
+	if _, err := tx.Exec(ctx, `DELETE FROM order_exclusions WHERE order_id = $1`, orderID); err != nil {
+		return fmt.Errorf("Ошибка удаления старых зон исключения: %w", err)
+	}
+
+	for _, zone := range input.ExclusionZones {
+		zoneJSON, err := json.Marshal(zone)
+		if err != nil {
+			return fmt.Errorf("Ошибка сериализации зоны исключения: %w", err)
+		}
+
+		_, err = tx.Exec(ctx, `
+			INSERT INTO order_exclusions (order_id, points, square)
+			VALUES ($1, $2, $3)
+		`, orderID, string(zoneJSON), PolygonAreaM2(zone))
+		if err != nil {
+			return fmt.Errorf("Ошибка сохранения зоны исключения: %w", err)
+		}
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("Ошибка фиксации транзакции: %w", err)
+	}
+
+	return nil
+}
+
 type rowScanner interface {
 	Scan(dest ...any) error
 }
@@ -215,6 +307,8 @@ func scanOrder(row rowScanner) (Order, error) {
 		&order.ExecStart,
 		&order.ExecEnd,
 		&order.PaymentStatus,
+		&order.ClientName,
+		&order.MasterName,
 	)
 	if err != nil {
 		return Order{}, err
@@ -240,13 +334,13 @@ func (r *OrderRepository) GetOrders(ctx context.Context, role int16, userID int6
 
 	switch role {
 	case 1:
-		query = `SELECT ` + orderSelectColumns + ` FROM orders WHERE client_id = $1 ORDER BY date DESC`
+		query = `SELECT ` + orderSelectColumns + orderFromClause + ` WHERE o.client_id = $1 ORDER BY o.date DESC`
 		args = []any{userID}
 	case 2:
-		query = `SELECT ` + orderSelectColumns + ` FROM orders WHERE status = $1 OR master_id = $2 ORDER BY date DESC`
+		query = `SELECT ` + orderSelectColumns + orderFromClause + ` WHERE o.status = $1 OR o.master_id = $2 ORDER BY o.date DESC`
 		args = []any{StatusPublished, userID}
 	case 3:
-		query = `SELECT ` + orderSelectColumns + ` FROM orders ORDER BY date DESC`
+		query = `SELECT ` + orderSelectColumns + orderFromClause + ` ORDER BY o.date DESC`
 	default:
 		return nil, fmt.Errorf("Неизвестная роль: %d", role)
 	}
@@ -285,7 +379,7 @@ func (r *OrderRepository) GetOrders(ctx context.Context, role int16, userID int6
 }
 
 func (r *OrderRepository) GetOrderByID(ctx context.Context, id int64) (Order, error) {
-	row := r.db.QueryRow(ctx, `SELECT `+orderSelectColumns+` FROM orders WHERE order_id = $1`, id)
+	row := r.db.QueryRow(ctx, `SELECT `+orderSelectColumns+orderFromClause+` WHERE o.order_id = $1`, id)
 
 	order, err := scanOrder(row)
 	if err != nil {
@@ -353,6 +447,26 @@ func (r *OrderRepository) PublishOrder(ctx context.Context, orderID, clientID in
 	`, StatusPublished, orderID, clientID, StatusProcessing)
 	if err != nil {
 		return fmt.Errorf("Ошибка публикации заказа: %w", err)
+	}
+
+	if tag.RowsAffected() == 0 {
+		return ErrOrderStatusConflict
+	}
+
+	return nil
+}
+
+func (r *OrderRepository) PayOrder(ctx context.Context, orderID, clientID int64) error {
+	tag, err := r.db.Exec(ctx, `
+		UPDATE orders
+		SET payment_status = $1
+		WHERE order_id = $2
+		  AND client_id = $3
+		  AND status = $4
+		  AND payment_status = $5
+	`, PaymentPaid, orderID, clientID, StatusCompleted, PaymentUnpaid)
+	if err != nil {
+		return fmt.Errorf("Ошибка оплаты заказа: %w", err)
 	}
 
 	if tag.RowsAffected() == 0 {
