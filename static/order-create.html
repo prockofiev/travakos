@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новый заказ — Травакос</title>
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    >
+
+    <style>
+        :root {
+            --green: #198754;
+            --green-dark: #146c43;
+            --green-soft: #e8f3ed;
+            --red: #b02a37;
+            --border: #e5e5e5;
+            --bg: #f7f8f6;
+            --text: #222;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 8%;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header a {
+            color: var(--green);
+            text-decoration: none;
+        }
+
+        .brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .order-page {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 380px;
+            gap: 20px;
+            max-width: 1400px;
+            height: calc(100vh - 105px);
+            min-height: 560px;
+            margin: 24px auto;
+            padding: 0 24px;
+        }
+
+        .map-wrap {
+            position: relative;
+            min-height: 420px;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(25, 135, 84, 0.06);
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            min-height: 420px;
+        }
+
+        .map-badge {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            z-index: 500;
+            padding: 10px 14px;
+            color: #fff;
+            background: rgba(20, 108, 67, 0.92);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            font-size: 15px;
+            pointer-events: none;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 24px;
+            overflow-y: auto;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(25, 135, 84, 0.06);
+        }
+
+        .sidebar h1 {
+            margin: 0;
+            color: var(--green);
+            font-size: 1.8rem;
+        }
+
+        .sidebar p {
+            margin: 0;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .segmented {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 4px;
+            background: #f1f5f2;
+            border-radius: 9px;
+        }
+
+        .segmented button {
+            padding: 10px 8px;
+            color: #444;
+            background: transparent;
+            border: 0;
+            border-radius: 7px;
+            font: inherit;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+        }
+
+        .segmented button.active {
+            color: #fff;
+            background: var(--green);
+            box-shadow: 0 2px 8px rgba(25, 135, 84, 0.25);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat {
+            padding: 12px;
+            background: var(--green-soft);
+            border-radius: 9px;
+        }
+
+        .stat span {
+            display: block;
+            color: #556;
+            font-size: 0.82rem;
+        }
+
+        .stat strong {
+            display: block;
+            margin-top: 4px;
+            overflow-wrap: anywhere;
+            color: var(--green-dark);
+            font-size: 1.05rem;
+        }
+
+        .stat.wide {
+            grid-column: 1 / -1;
+        }
+
+        .actions {
+            display: grid;
+            gap: 10px;
+        }
+
+        .actions .btn {
+            width: 100%;
+            padding: 11px 16px;
+            font-size: 1rem;
+        }
+
+        .hint {
+            padding: 12px 14px;
+            color: #3f5a4a;
+            background: #f8fbf9;
+            border-left: 3px solid var(--green);
+            border-radius: 6px;
+            font-size: 0.92rem;
+            line-height: 1.45;
+        }
+
+        .hint.exclusion {
+            color: #7a2a33;
+            background: #fdf5f5;
+            border-left-color: var(--red);
+        }
+
+        .hint.tip {
+            color: #6b4e00;
+            background: #fff8e6;
+            border-left-color: #e0a800;
+        }
+
+        .detected-address {
+            padding: 12px 14px;
+            color: #555;
+            background: #f8fbf9;
+            border: 1px dashed #b9d9c8;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .detected-address strong {
+            color: var(--green-dark);
+        }
+
+        .map-message {
+            padding: 10px 12px;
+            color: #664d03;
+            background: #fff3cd;
+            border-radius: 7px;
+            font-size: 0.92rem;
+        }
+
+        .map-message.error {
+            color: #842029;
+            background: #f8d7da;
+        }
+
+        .point-icon {
+            background: transparent;
+            border: 0;
+        }
+
+        .point-icon span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            color: var(--green-dark);
+            background: #fff;
+            border: 2px solid var(--green);
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .point-icon.exclusion span {
+            color: var(--red);
+            border-color: var(--red);
+        }
+
+        .wizard-steps {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .wizard-step {
+            display: flex;
+            flex: 1;
+            align-items: center;
+            gap: 8px;
+            color: #889;
+            font-size: 0.86rem;
+        }
+
+        .wizard-step span {
+            display: flex;
+            flex: 0 0 28px;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            color: #667;
+            background: #e9ecef;
+            border-radius: 50%;
+            font-weight: 700;
+        }
+
+        .wizard-step.active {
+            color: var(--green-dark);
+            font-weight: 700;
+        }
+
+        .wizard-step.active span {
+            color: #fff;
+            background: var(--green);
+        }
+
+        .wizard-step.done span {
+            color: #fff;
+            background: var(--green-dark);
+        }
+
+        .step-panel h2 {
+            margin: 0 0 18px;
+            color: var(--green);
+            font-size: 1.35rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+        }
+
+        fieldset {
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        legend {
+            float: none;
+            width: auto;
+            padding: 0 6px;
+            color: #333;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .price-box {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 18px 0;
+            padding: 18px;
+            background: var(--green-soft);
+            border: 1px solid #c9e3d5;
+            border-radius: 10px;
+        }
+
+        .price-box span {
+            color: #456;
+        }
+
+        .price-box strong {
+            color: var(--green-dark);
+            font-size: 1.8rem;
+        }
+
+        .order-summary {
+            display: grid;
+            grid-template-columns: 160px 1fr;
+            gap: 8px 14px;
+            margin: 0;
+        }
+
+        .order-summary dt {
+            color: #667;
+        }
+
+        .order-summary dd {
+            margin: 0;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--green);
+            border-color: var(--green);
+        }
+
+        .form-check-input:focus {
+            border-color: #86cfae;
+            box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #86cfae;
+            box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 1000px) {
+            .order-page {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .map-wrap {
+                height: 55vh;
+                min-height: 380px;
+            }
+
+            #map {
+                min-height: 380px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            header {
+                padding: 14px 18px;
+            }
+
+            .order-page {
+                margin: 14px auto;
+                padding: 0 12px;
+            }
+
+            .sidebar {
+                padding: 18px;
+            }
+
+            .wizard-step {
+                font-size: 0;
+            }
+
+            .wizard-step span {
+                font-size: 0.85rem;
+            }
+
+            .order-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a class="brand" href="/">Травакос</a>
+        <a href="/">На главную</a>
+    </header>
+
+    <main class="order-page">
+        <section class="map-wrap" aria-label="Карта для выделения зоны покоса">
+            <div id="map"></div>
+            <div class="map-badge">
+                Площадь: <span id="mapAreaValue">0 м²</span>
+            </div>
+        </section>
+
+        <aside class="sidebar">
+            <div>
+                <h1>Новый заказ</h1>
+                <p>
+                    Отметьте на карте зону покоса и при необходимости
+                    исключите из неё объекты.
+                </p>
+            </div>
+
+            <div class="segmented" role="group" aria-label="Режим выделения">
+                <button id="modeZoneBtn" class="active" type="button">
+                    Зона покоса
+                </button>
+                <button id="modeExclusionBtn" type="button">
+                    Исключить объект
+                </button>
+            </div>
+
+            <div id="modeHint" class="hint">
+                Кликайте по карте, чтобы поставить точки зоны покоса.
+                Нужно минимум 3 точки.
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <span>Точек зоны</span>
+                    <strong id="zonePointsCount">0</strong>
+                </div>
+                <div class="stat">
+                    <span>Площадь</span>
+                    <strong id="areaValue">0 м²</strong>
+                </div>
+                <div class="stat wide">
+                    <span>Исключённых объектов</span>
+                    <strong id="exclusionsCount">0</strong>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button id="locateBtn" class="btn btn-outline-success" type="button">
+                    Моё местоположение
+                </button>
+                <button id="finishExclusionBtn" class="btn btn-outline-success" type="button" disabled>
+                    Завершить объект
+                </button>
+                <button id="undoPointBtn" class="btn btn-outline-success" type="button" disabled>
+                    Отменить точку
+                </button>
+                <button id="resetPointsBtn" class="btn btn-outline-success" type="button" disabled>
+                    Сбросить всё
+                </button>
+                <button id="createOrderBtn" class="btn btn-success" type="button">
+                    Добавить заказ
+                </button>
+            </div>
+
+            <div id="mapMessage" class="map-message" role="status" hidden></div>
+
+            <div class="hint tip">
+                Совет: приблизьте карту, чтобы точнее обвести границы участка.
+            </div>
+        </aside>
+    </main>
+
+    <div
+        class="modal fade"
+        id="orderModal"
+        tabindex="-1"
+        aria-labelledby="orderModalLabel"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-4" id="orderModalLabel">
+                        Оформление заказа
+                    </h2>
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Закрыть"
+                    ></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="wizard-steps" aria-label="Этапы оформления">
+                        <div class="wizard-step active" data-step-indicator="1">
+                            <span>1</span>
+                            Место и время
+                        </div>
+                        <div class="wizard-step" data-step-indicator="2">
+                            <span>2</span>
+                            Параметры
+                        </div>
+                        <div class="wizard-step" data-step-indicator="3">
+                            <span>3</span>
+                            Стоимость
+                        </div>
+                    </div>
+
+                    <div id="formMessage" class="alert alert-danger" role="alert" hidden></div>
+
+                    <form id="orderForm" novalidate>
+                        <div class="step-panel" data-step-panel="1">
+                            <h2>Где и когда косить</h2>
+
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <div id="detectedRegionCity" class="detected-address">
+                                        Регион и город определятся автоматически по выделенной зоне.
+                                    </div>
+                                    <input type="hidden" id="region" name="region">
+                                    <input type="hidden" id="city" name="city">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="streetAddress">
+                                        Улица, дом, корпус, квартира
+                                    </label>
+                                    <input
+                                        class="form-control"
+                                        id="streetAddress"
+                                        name="street_address"
+                                        autocomplete="street-address"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="execStart">
+                                        Начало работ
+                                    </label>
+                                    <input
+                                        class="form-control"
+                                        id="execStart"
+                                        name="exec_start"
+                                        type="datetime-local"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="execEnd">
+                                        Окончание работ
+                                    </label>
+                                    <input
+                                        class="form-control"
+                                        id="execEnd"
+                                        name="exec_end"
+                                        type="datetime-local"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="note">
+                                        Комментарий
+                                        <span class="text-muted">(необязательно)</span>
+                                    </label>
+                                    <textarea
+                                        class="form-control"
+                                        id="note"
+                                        name="note"
+                                        rows="3"
+                                        maxlength="1000"
+                                    ></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step-panel" data-step-panel="2" hidden>
+                            <h2>Параметры покоса</h2>
+
+                            <fieldset class="mb-4">
+                                <legend>Тип покоса</legend>
+
+                                <div class="form-check">
+                                    <input
+                                        class="form-check-input"
+                                        type="radio"
+                                        name="mowing_type"
+                                        id="mowingRough"
+                                        value="1"
+                                        required
+                                    >
+                                    <label class="form-check-label" for="mowingRough">
+                                        <strong>Грубый</strong> — трактор или триммер
+                                    </label>
+                                </div>
+
+                                <div class="form-check">
+                                    <input
+                                        class="form-check-input"
+                                        type="radio"
+                                        name="mowing_type"
+                                        id="mowingGentle"
+                                        value="2"
+                                        required
+                                    >
+                                    <label class="form-check-label" for="mowingGentle">
+                                        <strong>Бережливый</strong> — газонокосилка
+                                    </label>
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="mb-4">
+                                <legend>Сбор травы</legend>
+
+                                <div class="form-check">
+                                    <input
+                                        class="form-check-input"
+                                        type="radio"
+                                        name="grass_collection"
+                                        id="collectionYes"
+                                        value="yes"
+                                        required
+                                    >
+                                    <label class="form-check-label" for="collectionYes">
+                                        Со сбором травы
+                                    </label>
+                                </div>
+
+                                <div class="form-check">
+                                    <input
+                                        class="form-check-input"
+                                        type="radio"
+                                        name="grass_collection"
+                                        id="collectionNo"
+                                        value="no"
+                                        required
+                                    >
+                                    <label class="form-check-label" for="collectionNo">
+                                        Без сбора травы
+                                    </label>
+                                </div>
+                            </fieldset>
+
+                            <div>
+                                <label class="form-label" for="grassHeight">
+                                    Высота травы
+                                </label>
+                                <select
+                                    class="form-select"
+                                    id="grassHeight"
+                                    name="grass_height"
+                                    required
+                                >
+                                    <option value="" selected disabled>Выберите высоту</option>
+                                    <option value="1">до 15 см</option>
+                                    <option value="2">до 50 см</option>
+                                    <option value="3">до 100 см</option>
+                                    <option value="4">более 100 см</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="step-panel" data-step-panel="3" hidden>
+                            <h2>Проверьте заказ</h2>
+
+                            <dl class="order-summary">
+                                <dt>Адрес</dt>
+                                <dd id="reviewAddress">—</dd>
+
+                                <dt>Время</dt>
+                                <dd id="reviewTime">—</dd>
+
+                                <dt>Тип покоса</dt>
+                                <dd id="reviewMowing">—</dd>
+
+                                <dt>Сбор травы</dt>
+                                <dd id="reviewCollection">—</dd>
+
+                                <dt>Высота травы</dt>
+                                <dd id="reviewHeight">—</dd>
+
+                                <dt>Площадь</dt>
+                                <dd id="reviewArea">—</dd>
+
+                                <dt>Исключённые объекты</dt>
+                                <dd id="reviewExclusions">—</dd>
+                            </dl>
+
+                            <div class="price-box">
+                                <span>Расчётная стоимость</span>
+                                <strong id="priceValue">—</strong>
+                                <div
+                                    id="priceSpinner"
+                                    class="spinner-border spinner-border-sm text-success"
+                                    role="status"
+                                    hidden
+                                >
+                                    <span class="visually-hidden">Расчёт...</span>
+                                </div>
+                            </div>
+
+                            <div id="priceError" class="alert alert-danger" hidden></div>
+
+                            <p class="text-muted mb-0">
+                                Стоимость рассчитана по площади зоны, типу покоса,
+                                высоте травы и сбору. После публикации заказ станет
+                                доступен мастерам.
+                            </p>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="modal-footer">
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Отмена
+                    </button>
+                    <button type="button" class="btn btn-outline-success" id="backBtn" hidden>
+                        Назад
+                    </button>
+                    <button type="button" class="btn btn-success" id="nextBtn">
+                        Далее
+                    </button>
+                    <button type="button" class="btn btn-outline-success" id="recalcBtn" hidden>
+                        Рассчитать заново
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-success"
+                        id="publishBtn"
+                        hidden
+                        disabled
+                    >
+                        Опубликовать заказ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/@turf/turf@7/turf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const API = {
+            calculate: '/orders/calculate',
+            create: '/orders',
+            publish: function (orderId) {
+                return '/orders/' + encodeURIComponent(orderId) + '/publish';
+            }
+        };
+
+        const MAP_DEFAULT_CENTER = [55.751244, 37.618423];
+        const MAP_DEFAULT_ZOOM = 13;
+        const MIN_ZONE_POINTS = 3;
+
+        let map = null;
+        let zoneLayer = null;
+        let exclusionLayer = null;
+        let previewLayer = null;
+
+        let zonePoints = [];
+        let exclusions = [];
+        let currentExclusion = [];
+        let mode = 'zone';
+        let mapHasClicks = false;
+        let toastTimer = null;
+
+        let orderModal = null;
+        let currentStep = 1;
+        let calculatedPrice = null;
+        let priceRequestId = 0;
+
+        function parseToken(token) {
+            try {
+                const payload = token.split('.')[1]
+                    .replace(/-/g, '+')
+                    .replace(/_/g, '/');
+                const paddedPayload = payload + '='.repeat((4 - payload.length % 4) % 4);
+                return JSON.parse(atob(paddedPayload));
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function clearAuthentication() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            localStorage.removeItem('user_role');
+        }
+
+        function redirectToLogin() {
+            clearAuthentication();
+            window.location.replace('/auth/login');
+        }
+
+        async function refreshAccessToken() {
+            const refreshToken = localStorage.getItem('refresh_token');
+            if (!refreshToken) return false;
+
+            const response = await fetch('/auth/refresh', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ refresh_token: refreshToken })
+            });
+
+            if (!response.ok) return false;
+
+            const tokens = await response.json();
+            if (!tokens.access_token || !tokens.refresh_token) return false;
+
+            localStorage.setItem('access_token', tokens.access_token);
+            localStorage.setItem('refresh_token', tokens.refresh_token);
+            return true;
+        }
+
+        async function fetchWithAuth(url, options) {
+            options = options || {};
+
+            async function sendRequest() {
+                return fetch(url, {
+                    ...options,
+                    headers: {
+                        ...(options.headers || {}),
+                        'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+                    }
+                });
+            }
+
+            let response = await sendRequest();
+
+            if (response.status === 401) {
+                if (!(await refreshAccessToken())) {
+                    redirectToLogin();
+                    return response;
+                }
+
+                response = await sendRequest();
+
+                if (response.status === 401) {
+                    redirectToLogin();
+                }
+            }
+
+            return response;
+        }
+
+        async function responseError(response) {
+            const text = await response.text();
+            return text || 'Не удалось выполнить запрос';
+        }
+
+        async function initPage() {
+            let accessToken = localStorage.getItem('access_token');
+            let claims = accessToken ? parseToken(accessToken) : null;
+
+            if (accessToken && (!claims || !claims.exp || claims.exp * 1000 <= Date.now())) {
+                if (!(await refreshAccessToken())) {
+                    redirectToLogin();
+                    return;
+                }
+
+                accessToken = localStorage.getItem('access_token');
+                claims = accessToken ? parseToken(accessToken) : null;
+            }
+
+            if (!claims || claims.role !== 1) {
+                window.location.replace('/');
+                return;
+            }
+
+            initMap();
+            initOrderModal();
+            wireEvents();
+            setMinDateTime();
+            render();
+        }
+
+        function initMap() {
+            map = L.map('map', {
+                zoomControl: true,
+                doubleClickZoom: false
+            }).setView(MAP_DEFAULT_CENTER, MAP_DEFAULT_ZOOM);
+
+            map.attributionControl.setPrefix(
+                '<a href="https://leafletjs.com" title="A JavaScript library for interactive maps">Leaflet</a>'
+            );
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            }).addTo(map);
+
+            L.control.scale({ imperial: false, position: 'bottomright' }).addTo(map);
+
+            zoneLayer = L.layerGroup().addTo(map);
+            exclusionLayer = L.layerGroup().addTo(map);
+            previewLayer = L.layerGroup().addTo(map);
+
+            map.on('click', handleMapClick);
+        }
+
+        function handleMapClick(event) {
+            mapHasClicks = true;
+
+            if (mode === 'zone') {
+                if (isTooClose(event.latlng, zonePoints)) return;
+                zonePoints.push(event.latlng);
+                render();
+                return;
+            }
+
+            if (zonePoints.length < MIN_ZONE_POINTS) {
+                showToast('Сначала отметьте зону покоса (минимум 3 точки).', true);
+                setMode('zone');
+                return;
+            }
+
+            if (isTooClose(event.latlng, currentExclusion)) return;
+            currentExclusion.push(event.latlng);
+            render();
+        }
+
+        function isTooClose(latlng, points) {
+            return points.some(function (point) {
+                return point.distanceTo(latlng) < 1.5;
+            });
+        }
+
+        function pointIcon(number, kind) {
+            return L.divIcon({
+                className: 'point-icon' + (kind === 'exclusion' ? ' exclusion' : ''),
+                html: '<span>' + number + '</span>',
+                iconSize: [28, 28],
+                iconAnchor: [14, 14]
+            });
+        }
+
+        function render() {
+            zoneLayer.clearLayers();
+            exclusionLayer.clearLayers();
+            previewLayer.clearLayers();
+
+            if (zonePoints.length >= 3) {
+                const rings = [zonePoints];
+
+                exclusions.forEach(function (polygon) {
+                    if (polygon.length >= 3) {
+                        rings.push(polygon);
+                    }
+                });
+
+                L.polygon(rings, {
+                    color: '#198754',
+                    weight: 3,
+                    fillColor: '#198754',
+                    fillOpacity: 0.22,
+                    fillRule: 'evenodd',
+                    lineJoin: 'round'
+                }).addTo(zoneLayer);
+            } else if (zonePoints.length === 2) {
+                L.polyline(zonePoints, {
+                    color: '#198754',
+                    weight: 3,
+                    dashArray: '6 6'
+                }).addTo(zoneLayer);
+            }
+
+            zonePoints.forEach(function (point, index) {
+                L.marker(point, {
+                    icon: pointIcon(index + 1, 'zone'),
+                    interactive: false,
+                    keyboard: false
+                }).addTo(zoneLayer);
+            });
+
+            exclusions.forEach(function (polygon) {
+                L.polygon(polygon, {
+                    color: '#b02a37',
+                    weight: 2,
+                    fillColor: '#b02a37',
+                    fillOpacity: 0.18,
+                    dashArray: '5 5'
+                }).addTo(exclusionLayer);
+
+                polygon.forEach(function (point, index) {
+                    L.marker(point, {
+                        icon: pointIcon(index + 1, 'exclusion'),
+                        interactive: false,
+                        keyboard: false
+                    }).addTo(exclusionLayer);
+                });
+            });
+
+            if (currentExclusion.length > 0) {
+                if (currentExclusion.length >= 3) {
+                    L.polygon(currentExclusion, {
+                        color: '#b02a37',
+                        weight: 3,
+                        fillColor: '#b02a37',
+                        fillOpacity: 0.12,
+                        dashArray: '6 6'
+                    }).addTo(previewLayer);
+                } else {
+                    L.polyline(currentExclusion, {
+                        color: '#b02a37',
+                        weight: 3,
+                        dashArray: '6 6'
+                    }).addTo(previewLayer);
+                }
+
+                currentExclusion.forEach(function (point, index) {
+                    L.marker(point, {
+                        icon: pointIcon(index + 1, 'exclusion'),
+                        interactive: false,
+                        keyboard: false
+                    }).addTo(previewLayer);
+                });
+            }
+
+            updateStats();
+        }
+
+        function updateStats() {
+            const areaText = formatArea(effectiveArea());
+
+            document.getElementById('areaValue').textContent = areaText;
+            document.getElementById('mapAreaValue').textContent = areaText;
+            document.getElementById('zonePointsCount').textContent = String(zonePoints.length);
+
+            const exclusionCount = exclusions.length + (currentExclusion.length > 0 ? 1 : 0);
+            document.getElementById('exclusionsCount').textContent = String(exclusionCount);
+
+            document.getElementById('undoPointBtn').disabled = !canUndo();
+            document.getElementById('resetPointsBtn').disabled =
+                zonePoints.length === 0 &&
+                exclusions.length === 0 &&
+                currentExclusion.length === 0;
+
+            document.getElementById('finishExclusionBtn').disabled =
+                !(mode === 'exclusion' && currentExclusion.length >= 3);
+
+            document.getElementById('modeZoneBtn').classList.toggle('active', mode === 'zone');
+            document.getElementById('modeExclusionBtn').classList.toggle('active', mode === 'exclusion');
+
+            const hint = document.getElementById('modeHint');
+
+            if (mode === 'zone') {
+                hint.className = 'hint';
+                hint.textContent =
+                    'Кликайте по карте, чтобы поставить точки зоны покоса. Нужно минимум 3 точки.';
+            } else {
+                hint.className = 'hint exclusion';
+                hint.textContent =
+                    'Обведите объект, который не должен попасть в зону покоса. Поставьте минимум 3 точки и нажмите «Завершить объект».';
+            }
+        }
+
+        function effectiveArea() {
+            if (zonePoints.length < 3) return 0;
+
+            const outerArea = ringAreaM2(zonePoints);
+            const holes = exclusions.filter(function (polygon) {
+                return polygon.length >= 3;
+            });
+
+            if (holes.length === 0) return outerArea;
+
+            if (typeof turf !== 'undefined') {
+                try {
+                    let result = polygonFeature(zonePoints);
+
+                    for (let i = 0; i < holes.length; i += 1) {
+                        result = turf.difference(result, polygonFeature(holes[i]));
+
+                        if (!result) {
+                            return 0;
+                        }
+                    }
+
+                    return Math.max(0, turf.area(result));
+                } catch (error) {
+                    // Ниже — запасной вариант без Turf.
+                }
+            }
+
+            return Math.max(0, outerArea - holes.reduce(function (sum, polygon) {
+                return sum + ringAreaM2(polygon);
+            }, 0));
+        }
+
+        function polygonFeature(points) {
+            const ring = points.map(function (point) {
+                return [point.lng, point.lat];
+            });
+            ring.push(ring[0]);
+            return turf.polygon([ring]);
+        }
+
+        function ringAreaM2(points) {
+            if (points.length < 3) return 0;
+
+            if (typeof turf !== 'undefined') {
+                try {
+                    const ring = points.map(function (point) {
+                        return [point.lng, point.lat];
+                    });
+                    ring.push(ring[0]);
+                    return turf.area(turf.polygon([ring]));
+                } catch (error) {
+                    // Ниже — запасной вариант.
+                }
+            }
+
+            return localRingAreaM2(points);
+        }
+
+        function localRingAreaM2(points) {
+            const earthRadius = 6378137;
+            const averageLatitude =
+                points.reduce(function (sum, point) {
+                    return sum + point.lat;
+                }, 0) / points.length * Math.PI / 180;
+
+            const projected = points.map(function (point) {
+                return [
+                    earthRadius * point.lng * Math.PI / 180 * Math.cos(averageLatitude),
+                    earthRadius * point.lat * Math.PI / 180
+                ];
+            });
+
+            let sum = 0;
+
+            for (let i = 0; i < projected.length; i += 1) {
+                const first = projected[i];
+                const second = projected[(i + 1) % projected.length];
+                sum += first[0] * second[1] - second[0] * first[1];
+            }
+
+            return Math.abs(sum) / 2;
+        }
+
+        function formatArea(area) {
+            if (!Number.isFinite(area) || area <= 0) return '0 м²';
+
+            const squareMeters = area.toLocaleString('ru-RU', {
+                maximumFractionDigits: 1
+            });
+
+            if (area >= 10000) {
+                const hectares = (area / 10000).toLocaleString('ru-RU', {
+                    maximumFractionDigits: 2
+                });
+                return squareMeters + ' м² (' + hectares + ' га)';
+            }
+
+            return squareMeters + ' м²';
+        }
+
+        function formatMoney(value) {
+            return Number(value).toLocaleString('ru-RU', {
+                style: 'currency',
+                currency: 'RUB',
+                maximumFractionDigits: 0
+            });
+        }
+
+        function canUndo() {
+            if (mode === 'exclusion') {
+                return currentExclusion.length > 0 || exclusions.length > 0;
+            }
+
+            return zonePoints.length > 0;
+        }
+
+        function undoPoint() {
+            if (mode === 'exclusion') {
+                if (currentExclusion.length > 0) {
+                    currentExclusion.pop();
+                } else if (exclusions.length > 0) {
+                    exclusions.pop();
+                }
+            } else {
+                zonePoints.pop();
+
+                if (zonePoints.length < MIN_ZONE_POINTS) {
+                    exclusions = [];
+                    currentExclusion = [];
+                }
+            }
+
+            render();
+        }
+
+        function resetAll() {
+            if (
+                zonePoints.length === 0 &&
+                exclusions.length === 0 &&
+                currentExclusion.length === 0
+            ) {
+                return;
+            }
+
+            if (!window.confirm('Убрать все отмеченные точки?')) return;
+
+            zonePoints = [];
+            exclusions = [];
+            currentExclusion = [];
+            mode = 'zone';
+            render();
+        }
+
+        function finishExclusion() {
+            if (currentExclusion.length < 3) {
+                showToast('Для объекта нужно минимум 3 точки.', true);
+                return;
+            }
+
+            exclusions.push(currentExclusion);
+            currentExclusion = [];
+            render();
+        }
+
+        function setMode(nextMode) {
+            if (nextMode === 'exclusion' && zonePoints.length < MIN_ZONE_POINTS) {
+                showToast('Сначала поставьте минимум 3 точки зоны покоса.', true);
+                return;
+            }
+
+            if (
+                mode === 'exclusion' &&
+                nextMode !== 'exclusion' &&
+                currentExclusion.length > 0
+            ) {
+                if (currentExclusion.length >= 3) {
+                    exclusions.push(currentExclusion);
+                } else {
+                    showToast('Незавершённый объект удалён.', true);
+                }
+
+                currentExclusion = [];
+            }
+
+            mode = nextMode;
+            render();
+        }
+
+        function commitDraftExclusion() {
+            if (currentExclusion.length >= 3) {
+                exclusions.push(currentExclusion);
+                currentExclusion = [];
+            } else if (currentExclusion.length > 0) {
+                currentExclusion = [];
+                showToast('Незавершённый объект исключения удалён.', true);
+            }
+
+            render();
+        }
+
+        function showToast(text, isError) {
+            const element = document.getElementById('mapMessage');
+
+            element.textContent = text;
+            element.className = 'map-message' + (isError ? ' error' : '');
+            element.hidden = false;
+
+            window.clearTimeout(toastTimer);
+            toastTimer = window.setTimeout(function () {
+                element.hidden = true;
+            }, 4000);
+        }
+
+        function locateUser() {
+            if (!navigator.geolocation) {
+                showToast('Геолокация недоступна в этом браузере.', true);
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    mapHasClicks = true;
+                    map.setView(
+                        [position.coords.latitude, position.coords.longitude],
+                        17
+                    );
+                },
+                function () {
+                    showToast('Не удалось определить местоположение.', true);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 8000,
+                    maximumAge: 60000
+                }
+            );
+        }
+
+        function zoneCentroid() {
+            if (zonePoints.length === 0) return null;
+            if (zonePoints.length < 3) return zonePoints[0];
+
+            if (typeof turf !== 'undefined') {
+                try {
+                    const point = turf.pointOnFeature(polygonFeature(zonePoints));
+                    return L.latLng(
+                        point.geometry.coordinates[1],
+                        point.geometry.coordinates[0]
+                    );
+                } catch (error) {
+                    // Ниже — запасной вариант.
+                }
+            }
+
+            let lat = 0;
+            let lng = 0;
+
+            zonePoints.forEach(function (point) {
+                lat += point.lat;
+                lng += point.lng;
+            });
+
+            return L.latLng(lat / zonePoints.length, lng / zonePoints.length);
+        }
+
+        async function resolveRegionCity() {
+            const center = zoneCentroid();
+
+            if (!center) {
+                throw new Error('Не удалось определить центр выделенной зоны.');
+            }
+
+            const url =
+                'https://nominatim.openstreetmap.org/reverse' +
+                '?format=jsonv2' +
+                '&addressdetails=1' +
+                '&accept-language=ru' +
+                '&zoom=18' +
+                '&lat=' + encodeURIComponent(center.lat) +
+                '&lon=' + encodeURIComponent(center.lng);
+
+            const response = await fetch(url, {
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Сервис определения адреса недоступен.');
+            }
+
+            const data = await response.json();
+            const address = data.address || {};
+
+            const region =
+                address.state ||
+                address.region ||
+                address.province ||
+                address.county ||
+                '';
+
+            const city =
+                address.city ||
+                address.town ||
+                address.village ||
+                address.municipality ||
+                address.hamlet ||
+                address.county ||
+                '';
+
+            if (!region || !city) {
+                throw new Error(
+                    'Не удалось полностью определить регион и город. Попробуйте выбрать зону ближе к населённому пункту.'
+                );
+            }
+
+            document.getElementById('region').value = region;
+            document.getElementById('city').value = city;
+
+            const element = document.getElementById('detectedRegionCity');
+            element.textContent = '';
+
+            const label = document.createElement('span');
+            label.textContent = 'Регион и город: ';
+
+            const value = document.createElement('strong');
+            value.textContent = [region, city].filter(Boolean).join(', ');
+
+            element.append(label, value);
+        }
+
+        function initOrderModal() {
+            orderModal = bootstrap.Modal.getOrCreateInstance(
+                document.getElementById('orderModal')
+            );
+
+            document.getElementById('orderModal').addEventListener('hidden.bs.modal', function () {
+                showFormError('');
+            });
+        }
+
+        async function openOrderModal() {
+            if (zonePoints.length < MIN_ZONE_POINTS) {
+                showToast('Поставьте минимум 3 точки зоны покоса.', true);
+                return;
+            }
+
+            commitDraftExclusion();
+
+            const createButton = document.getElementById('createOrderBtn');
+            createButton.disabled = true;
+            showToast('Определяем регион и город по карте...', false);
+
+            try {
+                await resolveRegionCity();
+            } catch (error) {
+                showToast(
+                    error.message || 'Не удалось определить регион и город по карте.',
+                    true
+                );
+                createButton.disabled = false;
+                return;
+            }
+
+            createButton.disabled = false;
+
+            calculatedPrice = null;
+            document.getElementById('priceValue').textContent = '—';
+            document.getElementById('publishBtn').disabled = true;
+            document.getElementById('priceError').hidden = true;
+            document.getElementById('priceSpinner').hidden = true;
+
+            showFormError('');
+            setMinDateTime();
+            setStep(1);
+            orderModal.show();
+        }
+
+        function setStep(step) {
+            currentStep = step;
+
+            document.querySelectorAll('[data-step-panel]').forEach(function (panel) {
+                panel.hidden = Number(panel.dataset.stepPanel) !== step;
+            });
+
+            document.querySelectorAll('[data-step-indicator]').forEach(function (indicator) {
+                const indicatorStep = Number(indicator.dataset.stepIndicator);
+                indicator.classList.toggle('active', indicatorStep === step);
+                indicator.classList.toggle('done', indicatorStep < step);
+            });
+
+            document.getElementById('backBtn').hidden = step === 1;
+            document.getElementById('nextBtn').hidden = step === 3;
+            document.getElementById('recalcBtn').hidden = step !== 3;
+            document.getElementById('publishBtn').hidden = step !== 3;
+            document.getElementById('publishBtn').disabled = step !== 3 || !calculatedPrice;
+
+            if (step === 3) {
+                fillReview();
+                calculatePrice();
+            }
+        }
+
+        function fillReview() {
+            const payload = collectOrderPayload();
+
+            const address = [
+                payload.region,
+                payload.city,
+                payload.street_address
+            ].filter(Boolean).join(', ');
+
+            document.getElementById('reviewAddress').textContent = address || '—';
+            document.getElementById('reviewTime').textContent =
+                formatDateTime(payload.exec_start) + ' — ' + formatDateTime(payload.exec_end);
+
+            document.getElementById('reviewMowing').textContent =
+                payload.mowing_type === 1
+                    ? 'Грубый (трактор/триммер)'
+                    : 'Бережливый (газонокосилка)';
+
+            document.getElementById('reviewCollection').textContent =
+                payload.grass_collection ? 'Со сбором травы' : 'Без сбора травы';
+
+            const heights = {
+                1: 'до 15 см',
+                2: 'до 50 см',
+                3: 'до 100 см',
+                4: 'более 100 см'
+            };
+
+            document.getElementById('reviewHeight').textContent =
+                heights[payload.grass_height] || '—';
+
+            document.getElementById('reviewArea').textContent =
+                formatArea(payload.square);
+
+            document.getElementById('reviewExclusions').textContent =
+                payload.exclusion_zones.length > 0
+                    ? String(payload.exclusion_zones.length)
+                    : 'нет';
+        }
+
+        function collectOrderPayload() {
+            const form = document.getElementById('orderForm');
+            const data = new FormData(form);
+            const square = effectiveArea();
+
+            return {
+                region: String(data.get('region') || '').trim(),
+                city: String(data.get('city') || '').trim(),
+                street_address: String(data.get('street_address') || '').trim(),
+                note: String(data.get('note') || '').trim(),
+
+                exec_start: toISOStringOrNull(data.get('exec_start')),
+                exec_end: toISOStringOrNull(data.get('exec_end')),
+
+                mowing_type: Number(data.get('mowing_type')),
+                grass_collection: data.get('grass_collection') === 'yes',
+                grass_height: Number(data.get('grass_height')),
+
+                points: zonePoints.map(function (point) {
+                    return {
+                        lat: point.lat,
+                        lng: point.lng
+                    };
+                }),
+
+                exclusion_zones: exclusions.map(function (polygon) {
+                    return polygon.map(function (point) {
+                        return {
+                            lat: point.lat,
+                            lng: point.lng
+                        };
+                    });
+                }),
+
+                square: Number(square.toFixed(2))
+            };
+        }
+
+        function toISOStringOrNull(value) {
+            const date = new Date(String(value || ''));
+            return Number.isNaN(date.getTime()) ? null : date.toISOString();
+        }
+
+        function validateStep1() {
+            const form = document.getElementById('orderForm');
+
+            const required = [
+                ['street_address', 'Укажите улицу и дом.'],
+                ['exec_start', 'Укажите начало работ.'],
+                ['exec_end', 'Укажите окончание работ.']
+            ];
+
+            for (let i = 0; i < required.length; i += 1) {
+                const name = required[i][0];
+                const message = required[i][1];
+                const field = form.elements[name];
+
+                if (!field.value || !String(field.value).trim()) {
+                    showFormError(message);
+                    field.focus();
+                    return false;
+                }
+            }
+
+            const start = new Date(form.elements.exec_start.value);
+            const end = new Date(form.elements.exec_end.value);
+
+            if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+                showFormError('Проверьте дату и время.');
+                return false;
+            }
+
+            if (end <= start) {
+                showFormError('Окончание работ должно быть позже начала.');
+                form.elements.exec_end.focus();
+                return false;
+            }
+
+            if (start.getTime() < Date.now() - 5 * 60 * 1000) {
+                showFormError('Начало работ не может быть в прошлом.');
+                form.elements.exec_start.focus();
+                return false;
+            }
+
+            showFormError('');
+            return true;
+        }
+
+        function validateStep2() {
+            const form = document.getElementById('orderForm');
+
+            const mowing = form.querySelector('input[name="mowing_type"]:checked');
+            const collection = form.querySelector('input[name="grass_collection"]:checked');
+            const height = form.elements.grass_height.value;
+
+            if (!mowing) {
+                showFormError('Выберите тип покоса.');
+                return false;
+            }
+
+            if (!collection) {
+                showFormError('Выберите, нужно ли собирать траву.');
+                return false;
+            }
+
+            if (!height) {
+                showFormError('Выберите высоту травы.');
+                form.elements.grass_height.focus();
+                return false;
+            }
+
+            showFormError('');
+            return true;
+        }
+
+        function handleNext() {
+            if (currentStep === 1) {
+                if (validateStep1()) {
+                    setStep(2);
+                }
+                return;
+            }
+
+            if (currentStep === 2) {
+                if (validateStep2()) {
+                    setStep(3);
+                }
+            }
+        }
+
+        function handleBack() {
+            if (currentStep <= 1) return;
+
+            if (currentStep === 3) {
+                calculatedPrice = null;
+                document.getElementById('publishBtn').disabled = true;
+            }
+
+            setStep(currentStep - 1);
+        }
+
+        async function calculatePrice() {
+            if (currentStep !== 3) return;
+
+            const requestId = ++priceRequestId;
+
+            calculatedPrice = null;
+            document.getElementById('publishBtn').disabled = true;
+            document.getElementById('priceValue').textContent = '—';
+            document.getElementById('priceSpinner').hidden = false;
+            document.getElementById('priceError').hidden = true;
+            document.getElementById('recalcBtn').disabled = true;
+
+            try {
+                const payload = collectOrderPayload();
+
+                const response = await fetchWithAuth(API.calculate, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (requestId !== priceRequestId || currentStep !== 3) return;
+
+                if (!response.ok) {
+                    throw new Error(await responseError(response));
+                }
+
+                const result = await response.json();
+                const price = Number(result.price);
+
+                if (!Number.isFinite(price) || price <= 0) {
+                    throw new Error('Сервер вернул некорректную стоимость.');
+                }
+
+                calculatedPrice = price;
+                document.getElementById('priceValue').textContent = formatMoney(price);
+                document.getElementById('publishBtn').disabled = false;
+            } catch (error) {
+                if (requestId !== priceRequestId || currentStep !== 3) return;
+
+                const priceError = document.getElementById('priceError');
+                priceError.textContent = error.message || 'Не удалось рассчитать стоимость.';
+                priceError.hidden = false;
+            } finally {
+                if (requestId === priceRequestId) {
+                    document.getElementById('priceSpinner').hidden = true;
+                    document.getElementById('recalcBtn').disabled = false;
+                }
+            }
+        }
+
+        async function publishOrder() {
+            if (!calculatedPrice) {
+                showFormError('Сначала рассчитайте стоимость.');
+                return;
+            }
+
+            const publishBtn = document.getElementById('publishBtn');
+            publishBtn.disabled = true;
+            publishBtn.textContent = 'Публикация...';
+            showFormError('');
+
+            try {
+                const payload = collectOrderPayload();
+                payload.price = calculatedPrice;
+
+                const createResponse = await fetchWithAuth(API.create, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!createResponse.ok) {
+                    throw new Error(await responseError(createResponse));
+                }
+
+                const created = await createResponse.json();
+                const orderId = created.order_id || created.id;
+
+                if (!orderId) {
+                    throw new Error('Сервер не вернул номер созданного заказа.');
+                }
+
+                const publishResponse = await fetchWithAuth(API.publish(orderId), {
+                    method: 'POST'
+                });
+
+                if (!publishResponse.ok) {
+                    throw new Error(await responseError(publishResponse));
+                }
+
+                orderModal.hide();
+                showToast('Заказ опубликован. Переходим на главную...', false);
+
+                window.setTimeout(function () {
+                    window.location.href = '/';
+                }, 1200);
+            } catch (error) {
+                showFormError(error.message || 'Не удалось опубликовать заказ.');
+                publishBtn.disabled = false;
+            } finally {
+                publishBtn.textContent = 'Опубликовать заказ';
+            }
+        }
+
+        function showFormError(text) {
+            const element = document.getElementById('formMessage');
+
+            element.textContent = text || '';
+            element.hidden = !text;
+
+            if (text) {
+                element.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'nearest'
+                });
+            }
+        }
+
+        function formatDateTime(value) {
+            if (!value) return '—';
+
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return '—';
+
+            return date.toLocaleString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatDateTimeLocal(date) {
+            function pad(number) {
+                return String(number).padStart(2, '0');
+            }
+
+            return (
+                date.getFullYear() + '-' +
+                pad(date.getMonth() + 1) + '-' +
+                pad(date.getDate()) + 'T' +
+                pad(date.getHours()) + ':' +
+                pad(date.getMinutes())
+            );
+        }
+
+        function setMinDateTime() {
+            const now = new Date();
+            const localValue = formatDateTimeLocal(now);
+
+            document.getElementById('execStart').min = localValue;
+            document.getElementById('execEnd').min = localValue;
+        }
+
+        function wireEvents() {
+            document.getElementById('modeZoneBtn').addEventListener('click', function () {
+                setMode('zone');
+            });
+
+            document.getElementById('modeExclusionBtn').addEventListener('click', function () {
+                setMode('exclusion');
+            });
+
+            document.getElementById('locateBtn').addEventListener('click', locateUser);
+            document.getElementById('undoPointBtn').addEventListener('click', undoPoint);
+            document.getElementById('resetPointsBtn').addEventListener('click', resetAll);
+            document.getElementById('finishExclusionBtn').addEventListener('click', finishExclusion);
+            document.getElementById('createOrderBtn').addEventListener('click', openOrderModal);
+
+            document.getElementById('nextBtn').addEventListener('click', handleNext);
+            document.getElementById('backBtn').addEventListener('click', handleBack);
+            document.getElementById('recalcBtn').addEventListener('click', calculatePrice);
+            document.getElementById('publishBtn').addEventListener('click', publishOrder);
+
+            const startInput = document.getElementById('execStart');
+            const endInput = document.getElementById('execEnd');
+
+            startInput.addEventListener('change', function () {
+                endInput.min = startInput.value;
+
+                if (endInput.value && endInput.value <= startInput.value) {
+                    endInput.value = '';
+                }
+            });
+        }
+
+        initPage().catch(function () {
+            redirectToLogin();
+        });
+    </script>
+</body>
+</html>
