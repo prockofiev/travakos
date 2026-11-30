@@ -16,183 +16,62 @@
 
     <style>
         :root {
-            --green: #198754;
-            --green-dark: #146c43;
-            --green-soft: #e8f3ed;
+            --brand: #198754;
+            --brand-dark: #146c43;
+            --brand-soft: #e8f3ed;
             --red: #b02a37;
-            --border: #e5e5e5;
-            --bg: #f7f8f6;
-            --text: #222;
-        }
-
-        * {
-            box-sizing: border-box;
         }
 
         body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            color: var(--text);
-            background: var(--bg);
+            background: #f6f8f7;
+            color: #212529;
         }
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 8%;
-            background: #fff;
-            border-bottom: 1px solid var(--border);
-        }
-
-        header a {
-            color: var(--green);
-            text-decoration: none;
-        }
-
-        .brand {
-            font-size: 1.4rem;
+        .navbar-brand {
+            color: var(--brand) !important;
             font-weight: 700;
         }
 
-        .order-page {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 380px;
-            gap: 20px;
-            max-width: 1400px;
-            height: calc(100vh - 105px);
-            min-height: 560px;
-            margin: 24px auto;
-            padding: 0 24px;
+        .brand-mark {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            margin-right: 8px;
+            background: var(--brand);
+            border-radius: 2px;
         }
 
-        .map-wrap {
+        .map-shell {
             position: relative;
-            min-height: 420px;
             overflow: hidden;
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(25, 135, 84, 0.06);
         }
 
         #map {
             width: 100%;
-            height: 100%;
+            height: 640px;
             min-height: 420px;
         }
 
         .map-badge {
             position: absolute;
-            bottom: 16px;
-            left: 16px;
+            bottom: 14px;
+            left: 14px;
             z-index: 500;
-            padding: 10px 14px;
+            padding: 0.5rem 0.75rem;
             color: #fff;
             background: rgba(20, 108, 67, 0.92);
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            font-size: 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
             pointer-events: none;
         }
 
-        .sidebar {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            padding: 24px;
-            overflow-y: auto;
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(25, 135, 84, 0.06);
-        }
-
-        .sidebar h1 {
-            margin: 0;
-            color: var(--green);
-            font-size: 1.8rem;
-        }
-
-        .sidebar p {
-            margin: 0;
-            color: #555;
-            line-height: 1.5;
-        }
-
-        .segmented {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            padding: 4px;
-            background: #f1f5f2;
-            border-radius: 9px;
-        }
-
-        .segmented button {
-            padding: 10px 8px;
-            color: #444;
-            background: transparent;
-            border: 0;
-            border-radius: 7px;
-            font: inherit;
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s, box-shadow 0.2s;
-        }
-
-        .segmented button.active {
-            color: #fff;
-            background: var(--green);
-            box-shadow: 0 2px 8px rgba(25, 135, 84, 0.25);
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .stat {
-            padding: 12px;
-            background: var(--green-soft);
-            border-radius: 9px;
-        }
-
-        .stat span {
-            display: block;
-            color: #556;
-            font-size: 0.82rem;
-        }
-
-        .stat strong {
-            display: block;
-            margin-top: 4px;
-            overflow-wrap: anywhere;
-            color: var(--green-dark);
-            font-size: 1.05rem;
-        }
-
-        .stat.wide {
-            grid-column: 1 / -1;
-        }
-
-        .actions {
-            display: grid;
-            gap: 10px;
-        }
-
-        .actions .btn {
-            width: 100%;
-            padding: 11px 16px;
-            font-size: 1rem;
-        }
-
         .hint {
-            padding: 12px 14px;
+            padding: 0.75rem 0.9rem;
             color: #3f5a4a;
             background: #f8fbf9;
-            border-left: 3px solid var(--green);
+            border-left: 3px solid var(--brand);
             border-radius: 6px;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             line-height: 1.45;
         }
 
@@ -202,31 +81,25 @@
             border-left-color: var(--red);
         }
 
-        .hint.tip {
-            color: #6b4e00;
-            background: #fff8e6;
-            border-left-color: #e0a800;
-        }
-
         .detected-address {
-            padding: 12px 14px;
+            padding: 0.75rem 0.9rem;
             color: #555;
             background: #f8fbf9;
             border: 1px dashed #b9d9c8;
             border-radius: 8px;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
         }
 
         .detected-address strong {
-            color: var(--green-dark);
+            color: var(--brand-dark);
         }
 
         .map-message {
-            padding: 10px 12px;
+            padding: 0.65rem 0.75rem;
             color: #664d03;
             background: #fff3cd;
-            border-radius: 7px;
-            font-size: 0.92rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
         }
 
         .map-message.error {
@@ -245,9 +118,9 @@
             justify-content: center;
             width: 28px;
             height: 28px;
-            color: var(--green-dark);
+            color: var(--brand-dark);
             background: #fff;
-            border: 2px solid var(--green);
+            border: 2px solid var(--brand);
             border-radius: 50%;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
             font-size: 13px;
@@ -262,7 +135,7 @@
         .wizard-steps {
             display: flex;
             gap: 8px;
-            margin-bottom: 22px;
+            margin-bottom: 1.25rem;
         }
 
         .wizard-step {
@@ -270,8 +143,8 @@
             flex: 1;
             align-items: center;
             gap: 8px;
-            color: #889;
-            font-size: 0.86rem;
+            color: #8a9096;
+            font-size: 0.85rem;
         }
 
         .wizard-step span {
@@ -284,47 +157,42 @@
             color: #667;
             background: #e9ecef;
             border-radius: 50%;
-            font-weight: 700;
+            font-weight: 600;
         }
 
         .wizard-step.active {
-            color: var(--green-dark);
-            font-weight: 700;
+            color: var(--brand-dark);
+            font-weight: 600;
         }
 
         .wizard-step.active span {
             color: #fff;
-            background: var(--green);
+            background: var(--brand);
         }
 
         .wizard-step.done span {
             color: #fff;
-            background: var(--green-dark);
+            background: var(--brand-dark);
         }
 
         .step-panel h2 {
-            margin: 0 0 18px;
-            color: var(--green);
-            font-size: 1.35rem;
-        }
-
-        .form-label {
+            margin: 0 0 1rem;
+            font-size: 1.15rem;
             font-weight: 600;
         }
 
         fieldset {
-            padding: 14px 16px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
+            padding: 0.9rem 1rem;
+            border: 1px solid var(--bs-border-color);
+            border-radius: 8px;
         }
 
         legend {
             float: none;
             width: auto;
-            padding: 0 6px;
-            color: #333;
-            font-size: 1rem;
-            font-weight: 700;
+            padding: 0 0.4rem;
+            font-size: 0.95rem;
+            font-weight: 600;
         }
 
         .price-box {
@@ -332,32 +200,29 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            margin: 18px 0;
-            padding: 18px;
-            background: var(--green-soft);
+            gap: 0.75rem;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: var(--brand-soft);
             border: 1px solid #c9e3d5;
-            border-radius: 10px;
-        }
-
-        .price-box span {
-            color: #456;
+            border-radius: 8px;
         }
 
         .price-box strong {
-            color: var(--green-dark);
-            font-size: 1.8rem;
+            color: var(--brand-dark);
+            font-size: 1.6rem;
         }
 
         .order-summary {
             display: grid;
             grid-template-columns: 160px 1fr;
-            gap: 8px 14px;
+            gap: 0.5rem 1rem;
             margin: 0;
         }
 
         .order-summary dt {
-            color: #667;
+            color: var(--bs-secondary-color);
+            font-weight: 400;
         }
 
         .order-summary dd {
@@ -365,53 +230,45 @@
         }
 
         .form-check-input:checked {
-            background-color: var(--green);
-            border-color: var(--green);
+            background-color: var(--brand);
+            border-color: var(--brand);
         }
 
-        .form-check-input:focus {
-            border-color: #86cfae;
-            box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
-        }
-
+        .form-check-input:focus,
         .form-control:focus,
         .form-select:focus {
             border-color: #86cfae;
             box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
         }
 
+        .page-enter {
+            animation: page-enter 0.25s ease-out;
+        }
+
+        @keyframes page-enter {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
         [hidden] {
             display: none !important;
         }
 
-        @media (max-width: 1000px) {
-            .order-page {
-                grid-template-columns: 1fr;
-                height: auto;
-            }
-
-            .map-wrap {
-                height: 55vh;
-                min-height: 380px;
-            }
-
+        @media (max-width: 991.98px) {
             #map {
-                min-height: 380px;
+                height: 480px;
             }
         }
 
-        @media (max-width: 576px) {
-            header {
-                padding: 14px 18px;
-            }
-
-            .order-page {
-                margin: 14px auto;
-                padding: 0 12px;
-            }
-
-            .sidebar {
-                padding: 18px;
+        @media (max-width: 575.98px) {
+            #map {
+                height: 420px;
             }
 
             .wizard-step {
@@ -419,91 +276,116 @@
             }
 
             .wizard-step span {
-                font-size: 0.85rem;
+                font-size: 0.8rem;
             }
 
             .order-summary {
                 grid-template-columns: 1fr;
             }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            .page-enter {
+                animation: none;
+            }
+        }
     </style>
 </head>
 <body>
-    <header>
-        <a class="brand" href="/">Травакос</a>
-        <a href="/">На главную</a>
-    </header>
+    <nav class="navbar bg-white border-bottom">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <span class="brand-mark"></span>Травакос
+            </a>
+            <a class="btn btn-sm btn-outline-success" href="/">На главную</a>
+        </div>
+    </nav>
 
-    <main class="order-page">
-        <section class="map-wrap" aria-label="Карта для выделения зоны покоса">
-            <div id="map"></div>
-            <div class="map-badge">
-                Площадь: <span id="mapAreaValue">0 м²</span>
-            </div>
-        </section>
-
-        <aside class="sidebar">
-            <div>
-                <h1>Новый заказ</h1>
-                <p>
-                    Отметьте на карте зону покоса и при необходимости
-                    исключите из неё объекты.
-                </p>
-            </div>
-
-            <div class="segmented" role="group" aria-label="Режим выделения">
-                <button id="modeZoneBtn" class="active" type="button">
-                    Зона покоса
-                </button>
-                <button id="modeExclusionBtn" type="button">
-                    Исключить объект
-                </button>
-            </div>
-
-            <div id="modeHint" class="hint">
-                Кликайте по карте, чтобы поставить точки зоны покоса.
-                Нужно минимум 3 точки.
-            </div>
-
-            <div class="stats">
-                <div class="stat">
-                    <span>Точек зоны</span>
-                    <strong id="zonePointsCount">0</strong>
-                </div>
-                <div class="stat">
-                    <span>Площадь</span>
-                    <strong id="areaValue">0 м²</strong>
-                </div>
-                <div class="stat wide">
-                    <span>Исключённых объектов</span>
-                    <strong id="exclusionsCount">0</strong>
+    <main class="container py-4 page-enter">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm map-shell">
+                    <div id="map"></div>
+                    <div class="map-badge">
+                        Площадь: <span id="mapAreaValue">0 м²</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="actions">
-                <button id="locateBtn" class="btn btn-outline-success" type="button">
-                    Моё местоположение
-                </button>
-                <button id="finishExclusionBtn" class="btn btn-outline-success" type="button" disabled>
-                    Завершить объект
-                </button>
-                <button id="undoPointBtn" class="btn btn-outline-success" type="button" disabled>
-                    Отменить точку
-                </button>
-                <button id="resetPointsBtn" class="btn btn-outline-success" type="button" disabled>
-                    Сбросить всё
-                </button>
-                <button id="createOrderBtn" class="btn btn-success" type="button">
-                    Добавить заказ
-                </button>
-            </div>
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h1 class="h4 fw-semibold mb-1">Новый заказ</h1>
+                        <p class="text-secondary small mb-4">
+                            Отметьте зону покоса на карте. При необходимости исключите объекты.
+                        </p>
 
-            <div id="mapMessage" class="map-message" role="status" hidden></div>
+                        <div class="btn-group w-100 mb-3" role="group" aria-label="Режим выделения">
+                            <button id="modeZoneBtn" class="btn btn-outline-success active" type="button">
+                                Зона покоса
+                            </button>
+                            <button id="modeExclusionBtn" class="btn btn-outline-success" type="button">
+                                Исключить объект
+                            </button>
+                        </div>
 
-            <div class="hint tip">
-                Совет: приблизьте карту, чтобы точнее обвести границы участка.
+                        <div class="mb-3">
+                            <div id="modeHint" class="hint">
+                                Кликайте по карте, чтобы поставить точки зоны покоса.
+                                Нужно минимум 3 точки.
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="bg-success-subtle border rounded-3 p-2 h-100">
+                                    <div class="small text-secondary">Точек зоны</div>
+                                    <div class="fw-semibold text-success-emphasis" id="zonePointsCount">0</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="bg-success-subtle border rounded-3 p-2 h-100">
+                                    <div class="small text-secondary">Площадь</div>
+                                    <div class="fw-semibold text-success-emphasis" id="areaValue">0 м²</div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="bg-success-subtle border rounded-3 p-2">
+                                    <div class="small text-secondary">Исключённых объектов</div>
+                                    <div class="fw-semibold text-success-emphasis" id="exclusionsCount">0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button id="locateBtn" class="btn btn-outline-success" type="button">
+                                Моё местоположение
+                            </button>
+                            <button id="finishExclusionBtn" class="btn btn-outline-success" type="button" disabled>
+                                Завершить объект
+                            </button>
+                            <button id="undoPointBtn" class="btn btn-outline-success" type="button" disabled>
+                                Отменить точку
+                            </button>
+                            <button id="resetPointsBtn" class="btn btn-outline-success" type="button" disabled>
+                                Сбросить всё
+                            </button>
+                            <button id="createOrderBtn" class="btn btn-success" type="button">
+                                Добавить заказ
+                            </button>
+                        </div>
+
+                        <div class="mt-3">
+                            <div id="mapMessage" class="map-message" role="status" hidden></div>
+                        </div>
+
+                        <div class="alert alert-light border small mt-3 mb-0">
+                            Совет: приблизьте карту, чтобы точнее обвести границы участка.
+                        </div>
+                    </div>
+                </div>
             </div>
-        </aside>
+        </div>
     </main>
 
     <div
@@ -1123,7 +1005,6 @@
 
                     return Math.max(0, turf.area(result));
                 } catch (error) {
-                    // Ниже — запасной вариант без Turf.
                 }
             }
 
@@ -1151,7 +1032,6 @@
                     ring.push(ring[0]);
                     return turf.area(turf.polygon([ring]));
                 } catch (error) {
-                    // Ниже — запасной вариант.
                 }
             }
 
@@ -1350,7 +1230,6 @@
                         point.geometry.coordinates[0]
                     );
                 } catch (error) {
-                    // Ниже — запасной вариант.
                 }
             }
 

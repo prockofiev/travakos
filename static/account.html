@@ -4,185 +4,216 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Аккаунт — Травакос</title>
+
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    >
+
     <style>
+        :root {
+            --brand: #198754;
+            --brand-dark: #146c43;
+        }
+
         body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            color: #222;
-            background: #f7f8f6;
+            background: #f6f8f7;
+            color: #212529;
         }
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 8%;
-            background: white;
-            border-bottom: 1px solid #e5e5e5;
+        .navbar-brand {
+            color: var(--brand) !important;
+            font-weight: 700;
         }
 
-        header a {
-            color: #198754;
-            text-decoration: none;
+        .brand-mark {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            margin-right: 8px;
+            background: var(--brand);
+            border-radius: 2px;
         }
 
-        .brand {
-            font-size: 1.4rem;
-            font-weight: bold;
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #86cfae;
+            box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
         }
 
-        main {
-            max-width: 760px;
-            margin: 40px auto;
-            padding: 0 24px;
+        .info-row {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--bs-border-color);
         }
 
-        h1, h2 {
-            color: #198754;
+        .info-row:last-child {
+            border-bottom: 0;
         }
 
-        .card {
-            padding: 24px;
-            background: white;
-            border: 1px solid #e5e5e5;
-            border-radius: 8px;
+        .info-row dt {
+            color: var(--bs-secondary-color);
+            font-weight: 400;
         }
 
-        .user-info {
-            display: grid;
-            grid-template-columns: minmax(120px, 180px) 1fr;
-            gap: 12px;
-        }
-
-        .user-info dt {
-            color: #666;
-        }
-
-        .user-info dd {
-            margin: 0;
+        .info-row dd {
+            margin-bottom: 0;
             overflow-wrap: anywhere;
         }
 
-        label {
-            display: block;
-            margin-top: 16px;
+        .page-enter {
+            animation: page-enter 0.25s ease-out;
         }
 
-        input {
-            box-sizing: border-box;
-            width: 100%;
-            margin-top: 6px;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font: inherit;
-        }
-
-        .actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 24px;
-        }
-
-        button {
-            padding: 10px 16px;
-            color: white;
-            background: #198754;
-            border: 0;
-            border-radius: 4px;
-            font: inherit;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #146c43;
-        }
-
-        button.danger {
-            background: #b02a37;
-        }
-
-        button.danger:hover {
-            background: #842029;
-        }
-
-        #message {
-            color: #555;
-        }
-
-        #message.error {
-            color: #b02a37;
+        @keyframes page-enter {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
         }
 
         [hidden] {
             display: none !important;
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            .page-enter {
+                animation: none;
+            }
+        }
     </style>
 </head>
 <body>
-    <header>
-        <a class="brand" href="/">Травакос</a>
-        <a href="/">На главную</a>
-    </header>
+    <nav class="navbar bg-white border-bottom">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <span class="brand-mark"></span>Травакос
+            </a>
+            <a class="btn btn-sm btn-outline-success" href="/">На главную</a>
+        </div>
+    </nav>
 
-    <main>
-        <h1 id="pageTitle">Мой аккаунт</h1>
-        <p id="message" role="status">Загрузка данных...</p>
+    <main class="container py-4 py-lg-5 page-enter">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h1 id="pageTitle" class="h3 fw-semibold mb-3">Мой аккаунт</h1>
 
-        <section id="accountDetails" class="card" hidden>
-            <h2>Личные данные</h2>
-            <dl class="user-info">
-                <dt>Роль</dt>
-                <dd id="roleValue"></dd>
-                <dt>Фамилия</dt>
-                <dd id="lastNameValue"></dd>
-                <dt>Имя</dt>
-                <dd id="firstNameValue"></dd>
-                <dt>Отчество</dt>
-                <dd id="middleNameValue"></dd>
-                <dt>Телефон</dt>
-                <dd id="phoneValue"></dd>
-                <dt>Email</dt>
-                <dd id="emailValue"></dd>
-            </dl>
-            <div class="actions">
-                <button id="editButton" type="button">Редактировать</button>
-                <button id="deleteButton" class="danger" type="button">Удалить аккаунт</button>
+                <div id="message" class="alert alert-success" role="status" hidden>
+                    Загрузка данных...
+                </div>
+
+                <section id="accountDetails" class="card border-0 shadow-sm" hidden>
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+                            <h2 class="h5 fw-semibold mb-0">Личные данные</h2>
+                        </div>
+
+                        <dl class="mb-0">
+                            <div class="row info-row">
+                                <dt class="col-sm-4">Роль</dt>
+                                <dd class="col-sm-8" id="roleValue"></dd>
+                            </div>
+                            <div class="row info-row">
+                                <dt class="col-sm-4">Фамилия</dt>
+                                <dd class="col-sm-8" id="lastNameValue"></dd>
+                            </div>
+                            <div class="row info-row">
+                                <dt class="col-sm-4">Имя</dt>
+                                <dd class="col-sm-8" id="firstNameValue"></dd>
+                            </div>
+                            <div class="row info-row">
+                                <dt class="col-sm-4">Отчество</dt>
+                                <dd class="col-sm-8" id="middleNameValue"></dd>
+                            </div>
+                            <div class="row info-row">
+                                <dt class="col-sm-4">Телефон</dt>
+                                <dd class="col-sm-8" id="phoneValue"></dd>
+                            </div>
+                            <div class="row info-row">
+                                <dt class="col-sm-4">Email</dt>
+                                <dd class="col-sm-8" id="emailValue"></dd>
+                            </div>
+                        </dl>
+
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button id="editButton" type="button" class="btn btn-success">
+                                Редактировать
+                            </button>
+                            <button id="deleteButton" type="button" class="btn btn-outline-danger">
+                                Удалить аккаунт
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <form id="editForm" class="card border-0 shadow-sm" hidden>
+                    <div class="card-body p-4">
+                        <h2 class="h5 fw-semibold mb-4">Редактирование данных</h2>
+
+                        <div id="roleLabel" class="mb-3" hidden>
+                            <label for="roleInput" class="form-label">Роль</label>
+                            <input
+                                id="roleInput"
+                                name="role"
+                                class="form-control"
+                                inputmode="numeric"
+                            >
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label for="lastNameInput" class="form-label">Фамилия</label>
+                                <input id="lastNameInput" name="last_name" class="form-control" required>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label for="firstNameInput" class="form-label">Имя</label>
+                                <input id="firstNameInput" name="first_name" class="form-control" required>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="middleNameInput" class="form-label">Отчество</label>
+                                <input id="middleNameInput" name="middle_name" class="form-control">
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label for="phoneInput" class="form-label">Телефон</label>
+                                <input
+                                    id="phoneInput"
+                                    name="phone"
+                                    type="tel"
+                                    class="form-control"
+                                    minlength="11"
+                                    maxlength="11"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label for="emailInput" class="form-label">Email</label>
+                                <input
+                                    id="emailInput"
+                                    name="email"
+                                    type="email"
+                                    class="form-control"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button type="submit" class="btn btn-success">Сохранить</button>
+                            <button id="cancelButton" type="button" class="btn btn-outline-secondary">
+                                Отмена
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
-        </section>
-
-        <form id="editForm" class="card" hidden>
-            <h2>Редактирование данных</h2>
-            <label id="roleLabel" hidden>
-                Роль
-                <input id="roleInput" name="role">
-            </label>
-            <label>
-                Фамилия
-                <input id="lastNameInput" name="last_name" required>
-            </label>
-            <label>
-                Имя
-                <input id="firstNameInput" name="first_name" required>
-            </label>
-            <label>
-                Отчество
-                <input id="middleNameInput" name="middle_name">
-            </label>
-            <label>
-                Телефон
-                <input id="phoneInput" name="phone" type="tel" minlength="11" maxlength="11" required>
-            </label>
-            <label>
-                Email
-                <input id="emailInput" name="email" type="email" required>
-            </label>
-            <div class="actions">
-                <button type="submit">Сохранить</button>
-                <button id="cancelButton" type="button">Отмена</button>
-            </div>
-        </form>
+        </div>
     </main>
 
     <script>
@@ -216,7 +247,7 @@
 
         function showMessage(text, isError) {
             message.textContent = text;
-            message.classList.toggle('error', isError);
+            message.className = 'alert ' + (isError ? 'alert-danger' : 'alert-success');
             message.hidden = text === '';
         }
 
@@ -313,16 +344,19 @@
                 document.getElementById('phoneValue').textContent = user.phone || '';
                 document.getElementById('emailValue').textContent = user.email || '';
 
-                const saved_user_role = parseToken(localStorage.getItem('access_token')).role;
-                if (saved_user_role == 3) {
+                const savedUserRole = parseToken(localStorage.getItem('access_token')).role;
+
+                if (savedUserRole === 3) {
                     document.getElementById('roleInput').value = user.role || '';
-                    document.getElementById('roleLabel').hidden = false   
+                    document.getElementById('roleLabel').hidden = false;
                 }
+
                 document.getElementById('lastNameInput').value = user.last_name || '';
                 document.getElementById('firstNameInput').value = user.first_name || '';
                 document.getElementById('middleNameInput').value = user.middle_name || '';
                 document.getElementById('phoneInput').value = user.phone || '';
                 document.getElementById('emailInput').value = user.email || '';
+
                 accountDetails.hidden = false;
                 showMessage('', false);
             } catch (error) {
@@ -382,16 +416,16 @@
 
             try {
                 const response = await fetchWithAuth('/users/' + encodeURIComponent(userId), {
-                    method: 'DELETE',
+                    method: 'DELETE'
                 });
 
                 if (!response.ok) {
                     throw new Error(await responseError(response));
                 }
-                
-                const saved_user_id = parseToken(localStorage.getItem('access_token')).user_id;
 
-                if (userId == saved_user_id) {
+                const savedUserId = parseToken(localStorage.getItem('access_token')).user_id;
+
+                if (userId == savedUserId) {
                     clearAuthentication();
                 }
 

@@ -4,257 +4,72 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Травакос</title>
+
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    >
+
     <style>
         :root {
-            --green: #198754;
-            --green-dark: #146c43;
-            --green-soft: #e8f3ed;
-            --red: #b02a37;
-            --border: #e5e5e5;
-            --bg: #f7f8f6;
-            --text: #222;
-        }
-
-        * {
-            box-sizing: border-box;
+            --brand: #198754;
+            --brand-dark: #146c43;
         }
 
         body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            color: var(--text);
-            background: var(--bg);
+            background: #f6f8f7;
+            color: #212529;
         }
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 8%;
-            background: #fff;
-            border-bottom: 1px solid var(--border);
-        }
-
-        header a {
-            color: var(--green);
-            text-decoration: none;
-        }
-
-        .account-menu {
-            position: relative;
-        }
-
-        .account-dropdown {
-            display: none;
-            position: absolute;
-            top: 100%;
-            right: 0;
-            z-index: 10;
-            min-width: 150px;
-            padding: 6px 0;
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-        }
-
-        .account-menu:hover .account-dropdown,
-        .account-menu:focus-within .account-dropdown {
-            display: block;
-        }
-
-        .account-dropdown a,
-        .account-dropdown button {
-            display: block;
-            width: 100%;
-            padding: 10px 14px;
-            color: var(--text);
-            text-align: left;
-            text-decoration: none;
-            background: #fff;
-            border: 0;
-            font: inherit;
-            cursor: pointer;
-        }
-
-        .account-dropdown a:hover,
-        .account-dropdown button:hover {
-            background: #f2f7f3;
-        }
-
-        .brand {
-            font-size: 1.4rem;
+        .navbar-brand {
+            color: var(--brand) !important;
             font-weight: 700;
         }
 
-        main {
-            max-width: 1200px;
-            margin: 32px auto;
-            padding: 0 24px;
+        .brand-mark {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            margin-right: 8px;
+            background: var(--brand);
+            border-radius: 2px;
         }
 
-        h1,
-        h2 {
-            color: var(--green);
+        .navbar .nav-link {
+            color: #212529;
         }
 
-        h1 {
-            margin-top: 0;
-        }
-
-        .page-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-
-        .workspace {
-            margin-top: 20px;
-            padding: 22px;
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-        }
-
-        .workspace h2 {
-            margin-top: 0;
-        }
-
-        .placeholder {
-            color: #666;
+        .navbar .nav-link:hover,
+        .navbar .nav-link:focus {
+            color: var(--brand);
         }
 
         .order-list {
             display: grid;
-            gap: 12px;
-        }
-
-        .order-card {
-            display: flex;
-            justify-content: space-between;
-            gap: 20px;
-            padding: 16px;
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            transition: box-shadow 0.2s, transform 0.2s;
-        }
-
-        .order-card:hover {
-            box-shadow: 0 6px 20px rgba(25, 135, 84, 0.09);
-            transform: translateY(-1px);
+            gap: 0.75rem;
         }
 
         .order-main {
-            flex: 1;
             min-width: 0;
         }
 
-        .order-title {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .order-title strong {
-            font-size: 1.05rem;
-        }
-
-        .order-address {
-            margin: 8px 0 0;
-            color: #333;
-        }
-
-        .order-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px 16px;
-            margin-top: 8px;
-            color: #555;
-            font-size: 0.92rem;
-        }
-
-        .order-note {
-            margin: 8px 0 0;
-            color: #666;
-            font-size: 0.9rem;
-        }
-
-        .order-people {
-            margin: 8px 0 0;
-            color: #666;
-            font-size: 0.88rem;
-        }
-
         .order-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
             min-width: 170px;
-        }
-
-        .order-actions .button,
-        .order-actions button {
-            width: 100%;
-            margin: 0;
-            text-align: center;
-        }
-
-        .button {
-            display: inline-block;
-            padding: 10px 16px;
-            color: #fff;
-            background: var(--green);
-            border: 0;
-            border-radius: 4px;
-            font: inherit;
-            text-decoration: none;
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s;
-        }
-
-        .button:hover {
-            background: var(--green-dark);
-        }
-
-        .button.secondary {
-            color: var(--green);
-            background: #fff;
-            border: 1px solid var(--green);
-        }
-
-        .button.secondary:hover {
-            background: var(--green-soft);
-        }
-
-        .button.danger {
-            background: var(--red);
-        }
-
-        .button.danger:hover {
-            background: #842029;
-        }
-
-        .button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
         }
 
         .status,
         .payment {
             display: inline-block;
-            padding: 4px 9px;
+            padding: 0.35em 0.65em;
             border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 700;
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1;
         }
 
         .status-1 {
-            color: #444;
-            background: #eee;
+            color: #495057;
+            background: #e9ecef;
         }
 
         .status-2 {
@@ -284,7 +99,7 @@
 
         .payment {
             color: #0f5132;
-            background: var(--green-soft);
+            background: #e8f3ed;
         }
 
         .payment.unpaid {
@@ -292,145 +107,197 @@
             background: #fff3cd;
         }
 
-        .message {
-            margin-top: 16px;
-            padding: 12px 14px;
-            color: var(--green-dark);
-            background: var(--green-soft);
-            border-radius: 8px;
+        .page-enter {
+            animation: page-enter 0.25s ease-out;
         }
 
-        .message.error {
-            color: #842029;
-            background: #f8d7da;
-        }
-
-        .user-list {
-            display: grid;
-            gap: 10px;
-        }
-
-        .user-card {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            padding: 12px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-        }
-
-        .user-card p {
-            margin: 4px 0 0;
-            color: #666;
-        }
-
-        .user-card a {
-            color: var(--green);
-            white-space: nowrap;
-        }
-
-        [hidden] {
-            display: none !important;
-        }
-
-        @media (max-width: 760px) {
-            .order-card {
-                flex-direction: column;
+        @keyframes page-enter {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
             }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
 
+        @media (max-width: 991.98px) {
             .order-actions {
                 min-width: 0;
-                flex-direction: row;
+                flex-direction: row !important;
                 flex-wrap: wrap;
             }
 
-            .order-actions .button,
-            .order-actions button {
-                width: auto;
+            .order-actions .btn {
                 flex: 1 1 140px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .page-enter {
+                animation: none;
             }
         }
     </style>
 </head>
 <body>
-    <header>
-        <a class="brand" href="/">Травакос</a>
-        <div class="account-menu">
-            <a id="accountLink" href="/account">Аккаунт</a>
-            <div id="accountDropdown" class="account-dropdown">
-                <a href="/account">Мои данные</a>
-                <a href="/help">Помощь</a>
-                <button id="logoutButton" type="button">Выйти</button>
+    <nav class="navbar bg-white border-bottom">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <span class="brand-mark"></span>Травакос
+            </a>
+
+            <div class="dropdown">
+                <a
+                    id="accountLink"
+                    class="nav-link dropdown-toggle"
+                    href="/account"
+                    role="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                >
+                    Аккаунт
+                </a>
+                <ul id="accountDropdown" class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="/account">Мои данные</a></li>
+                    <li><a class="dropdown-item" href="/help">Помощь</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><button id="logoutButton" class="dropdown-item" type="button">Выйти</button></li>
+                </ul>
             </div>
         </div>
-    </header>
+    </nav>
 
-    <main>
+    <main class="container py-4 py-lg-5 page-enter">
         <section id="guestPage">
-            <h1>Сервис покоса травы</h1>
-            <p>Заказывайте услуги покоса или находите заказы для работы.</p>
-            <p id="authMessage" hidden></p>
-            <a class="button" href="/auth/login">Войти</a>
-            <a class="button" href="/auth/register">Регистрация</a>
+            <div class="row align-items-center g-4 py-lg-4">
+                <div class="col-lg-7">
+                    <h1 class="h2 fw-semibold mb-3">Сервис покоса травы</h1>
+                    <p class="lead text-secondary mb-4">
+                        Заказывайте покос участка или находите заказы для работы.
+                        Зона выбирается на карте, стоимость рассчитывается сразу.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-success" href="/auth/login">Войти</a>
+                        <a class="btn btn-outline-success" href="/auth/register">Регистрация</a>
+                    </div>
+                    <div id="authMessage" class="alert alert-danger mt-4" hidden></div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="d-flex flex-column gap-3">
+                                <div>
+                                    <div class="fw-semibold mb-1">Клиентам</div>
+                                    <div class="text-secondary small">
+                                        Отметьте участок на карте, выберите параметры покоса
+                                        и опубликуйте заказ.
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold mb-1">Мастерам</div>
+                                    <div class="text-secondary small">
+                                        Смотрите доступные заказы, принимайте их
+                                        и отмечайте этапы выполнения.
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold mb-1">Администраторам</div>
+                                    <div class="text-secondary small">
+                                        Контролируйте пользователей и все заказы
+                                        в одной панели.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <section id="clientPage" hidden>
-            <div class="page-head">
-                <h1>Главная клиента</h1>
-                <a class="button" href="/orders/create">Создать заказ</a>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <h1 class="h3 fw-semibold mb-1">Мои заказы</h1>
+                    <p class="text-secondary mb-0">Активные и завершённые заказы.</p>
+                </div>
+                <a class="btn btn-success" href="/orders/create">Создать заказ</a>
             </div>
 
-            <div id="clientMessage" class="message" role="status" hidden></div>
+            <div id="clientMessage" class="alert alert-success" role="status" hidden></div>
 
-            <div class="workspace">
-                <h2>Активные заказы</h2>
-                <div id="clientActiveOrders" class="order-list"></div>
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-semibold mb-3">Активные</h2>
+                    <div id="clientActiveOrders" class="order-list"></div>
+                </div>
             </div>
 
-            <div class="workspace">
-                <h2>Завершённые заказы</h2>
-                <div id="clientCompletedOrders" class="order-list"></div>
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-semibold mb-3">Завершённые</h2>
+                    <div id="clientCompletedOrders" class="order-list"></div>
+                </div>
             </div>
         </section>
 
         <section id="masterPage" hidden>
-            <h1>Главная мастера</h1>
-
-            <div id="masterMessage" class="message" role="status" hidden></div>
-
-            <div class="workspace">
-                <h2>Доступные заказы</h2>
-                <div id="masterAvailableOrders" class="order-list"></div>
+            <div class="mb-4">
+                <h1 class="h3 fw-semibold mb-1">Мои заказы</h1>
+                <p class="text-secondary mb-0">Доступные заказы и работа в процессе.</p>
             </div>
 
-            <div class="workspace">
-                <h2>Заказы в работе</h2>
-                <div id="masterActiveOrders" class="order-list"></div>
+            <div id="masterMessage" class="alert alert-success" role="status" hidden></div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-semibold mb-3">Доступные</h2>
+                    <div id="masterAvailableOrders" class="order-list"></div>
+                </div>
             </div>
 
-            <div class="workspace">
-                <h2>Завершённые заказы</h2>
-                <div id="masterCompletedOrders" class="order-list"></div>
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-semibold mb-3">В работе</h2>
+                    <div id="masterActiveOrders" class="order-list"></div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-semibold mb-3">Завершённые</h2>
+                    <div id="masterCompletedOrders" class="order-list"></div>
+                </div>
             </div>
         </section>
 
         <section id="adminPage" hidden>
-            <h1>Панель администратора</h1>
-
-            <div id="adminMessage" class="message" role="status" hidden></div>
-
-            <div class="workspace">
-                <h2>Все заказы</h2>
-                <div id="adminOrders" class="order-list"></div>
+            <div class="mb-4">
+                <h1 class="h3 fw-semibold mb-1">Панель администратора</h1>
+                <p class="text-secondary mb-0">Все заказы и пользователи сервиса.</p>
             </div>
 
-            <div class="workspace">
-                <h2>Пользователи</h2>
-                <div id="users-panel" class="user-list"></div>
+            <div id="adminMessage" class="alert alert-success" role="status" hidden></div>
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-semibold mb-3">Все заказы</h2>
+                    <div id="adminOrders" class="order-list"></div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-semibold mb-3">Пользователи</h2>
+                    <div id="users-panel"></div>
+                </div>
             </div>
         </section>
     </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
         const rolePages = {
@@ -559,8 +426,15 @@
             document.getElementById('clientPage').hidden = true;
             document.getElementById('masterPage').hidden = true;
             document.getElementById('adminPage').hidden = true;
-            document.getElementById('accountLink').href = '/auth/login';
-            document.getElementById('accountLink').textContent = 'Войти';
+
+            const accountLink = document.getElementById('accountLink');
+            accountLink.href = '/auth/login';
+            accountLink.textContent = 'Войти';
+            accountLink.removeAttribute('data-bs-toggle');
+            accountLink.removeAttribute('role');
+            accountLink.removeAttribute('aria-expanded');
+            accountLink.classList.remove('dropdown-toggle');
+
             document.getElementById('accountDropdown').hidden = true;
         }
 
@@ -576,7 +450,7 @@
 
             const element = document.getElementById(id);
             element.textContent = text || '';
-            element.className = 'message' + (isError ? ' error' : '');
+            element.className = 'alert ' + (isError ? 'alert-danger' : 'alert-success');
             element.hidden = !text;
         }
 
@@ -718,7 +592,7 @@
 
             if (!orders || orders.length === 0) {
                 const empty = document.createElement('p');
-                empty.className = 'placeholder';
+                empty.className = 'text-secondary mb-0';
                 empty.textContent = 'Заказов пока нет.';
                 container.append(empty);
                 return;
@@ -731,13 +605,16 @@
 
         function createOrderCard(order, role, usersById) {
             const card = document.createElement('article');
-            card.className = 'order-card';
+            card.className = 'card border-0 shadow-sm';
+
+            const body = document.createElement('div');
+            body.className = 'card-body p-3 p-lg-4 d-flex flex-column flex-lg-row justify-content-between gap-3';
 
             const main = document.createElement('div');
-            main.className = 'order-main';
+            main.className = 'order-main flex-grow-1';
 
             const title = document.createElement('div');
-            title.className = 'order-title';
+            title.className = 'd-flex align-items-center gap-2 flex-wrap mb-2';
 
             const heading = document.createElement('strong');
             heading.textContent = 'Заказ #' + order.order_id;
@@ -749,7 +626,7 @@
             }
 
             const address = document.createElement('p');
-            address.className = 'order-address';
+            address.className = 'mb-2';
             address.textContent = [
                 order.region,
                 order.city,
@@ -757,7 +634,7 @@
             ].filter(Boolean).join(', ');
 
             const meta = document.createElement('div');
-            meta.className = 'order-meta';
+            meta.className = 'd-flex flex-wrap gap-3 text-secondary small';
 
             [
                 'Площадь: ' + formatArea(order.square),
@@ -776,24 +653,25 @@
 
             if (order.note) {
                 const note = document.createElement('p');
-                note.className = 'order-note';
+                note.className = 'small text-secondary mt-2 mb-0';
                 note.textContent = 'Комментарий: ' + order.note;
                 main.append(note);
             }
 
             const people = document.createElement('p');
-            people.className = 'order-people';
+            people.className = 'small text-secondary mt-2 mb-0';
             people.textContent = buildPeopleText(order, role, usersById);
             main.append(people);
 
             const actions = document.createElement('div');
-            actions.className = 'order-actions';
+            actions.className = 'order-actions d-flex flex-column gap-2';
 
             buildOrderActions(order, role).forEach(function (action) {
                 actions.append(action);
             });
 
-            card.append(main, actions);
+            body.append(main, actions);
+            card.append(body);
 
             return card;
         }
@@ -818,7 +696,7 @@
             const orderID = order.order_id;
             const viewURL = '/orders/' + orderID + '/view';
 
-            actions.push(makeLink('Просмотр', viewURL, 'button secondary'));
+            actions.push(makeLink('Просмотр', viewURL));
 
             if (role === 'client') {
                 if (order.status === 1) {
@@ -832,14 +710,14 @@
                 }
 
                 if (order.status === 1 || order.status === 2) {
-                    actions.push(makeLink('Изменить', viewURL + '?edit=1', 'button secondary'));
+                    actions.push(makeLink('Изменить', viewURL + '?edit=1'));
                     actions.push(makeActionButton(
                         'Удалить',
                         '/orders/' + orderID,
                         'DELETE',
                         'Удалить заказ?',
                         'Заказ удалён',
-                        'button danger'
+                        'btn btn-outline-danger btn-sm'
                     ));
                 }
 
@@ -854,7 +732,7 @@
                 }
 
                 if ((order.status === 5 || order.status === 6) && order.master_id) {
-                    actions.push(makeLink('Отзыв', viewURL + '#review', 'button secondary'));
+                    actions.push(makeLink('Отзыв', viewURL + '#review'));
                 }
             } else if (role === 'master') {
                 if (order.status === 2 && !order.master_id) {
@@ -887,14 +765,14 @@
                     ));
                 }
             } else if (role === 'admin') {
-                actions.push(makeLink('Изменить', viewURL + '?edit=1', 'button secondary'));
+                actions.push(makeLink('Изменить', viewURL + '?edit=1'));
                 actions.push(makeActionButton(
                     'Удалить',
                     '/orders/' + orderID,
                     'DELETE',
                     'Удалить заказ?',
                     'Заказ удалён',
-                    'button danger'
+                    'btn btn-outline-danger btn-sm'
                 ));
             }
 
@@ -905,7 +783,7 @@
             const link = document.createElement('a');
             link.textContent = text;
             link.href = href;
-            link.className = className || 'button secondary';
+            link.className = className || 'btn btn-outline-success btn-sm';
             return link;
         }
 
@@ -913,7 +791,7 @@
             const button = document.createElement('button');
             button.type = 'button';
             button.textContent = text;
-            button.className = className || 'button';
+            button.className = className || 'btn btn-success btn-sm';
 
             button.addEventListener('click', async function () {
                 if (confirmText && !window.confirm(confirmText)) {
@@ -959,21 +837,27 @@
 
             if (!users || users.length === 0) {
                 const empty = document.createElement('p');
-                empty.className = 'placeholder';
+                empty.className = 'text-secondary mb-0';
                 empty.textContent = 'Пользователей пока нет.';
                 panel.append(empty);
                 return;
             }
 
+            const list = document.createElement('div');
+            list.className = 'list-group list-group-flush';
+
             users.forEach(function (user) {
                 const card = document.createElement('div');
-                card.className = 'user-card';
+                card.className = 'list-group-item px-0 d-flex justify-content-between align-items-center gap-3';
 
                 const info = document.createElement('div');
-                const name = document.createElement('strong');
+
+                const name = document.createElement('div');
+                name.className = 'fw-semibold';
                 name.textContent = userDisplayName(user);
 
-                const details = document.createElement('p');
+                const details = document.createElement('div');
+                details.className = 'small text-secondary mt-1';
                 details.textContent =
                     (roleNames[user.role] || 'Роль ' + user.role) +
                     ' · ' + user.email +
@@ -983,11 +867,14 @@
 
                 const editLink = document.createElement('a');
                 editLink.href = '/account?user_id=' + encodeURIComponent(user.user_id);
+                editLink.className = 'btn btn-sm btn-outline-success';
                 editLink.textContent = 'Редактировать';
 
                 card.append(info, editLink);
-                panel.append(card);
+                list.append(card);
             });
+
+            panel.append(list);
         }
 
         function userDisplayName(user) {

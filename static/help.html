@@ -4,123 +4,98 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Помощь — Травакос</title>
+
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    >
+
     <style>
         :root {
-            --green: #198754;
-            --green-dark: #146c43;
-            --green-soft: #e8f3ed;
-            --border: #e5e5e5;
-            --text: #222;
-        }
-
-        * {
-            box-sizing: border-box;
+            --brand: #198754;
+            --brand-dark: #146c43;
         }
 
         body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            color: var(--text);
-            background: #f7f8f6;
+            background: #f6f8f7;
+            color: #212529;
         }
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 8%;
-            background: #fff;
-            border-bottom: 1px solid var(--border);
-        }
-
-        header a {
-            color: var(--green);
-            text-decoration: none;
-        }
-
-        .brand {
-            font-size: 1.4rem;
+        .navbar-brand {
+            color: var(--brand) !important;
             font-weight: 700;
         }
 
-        main {
-            max-width: 900px;
-            margin: 40px auto;
-            padding: 0 24px;
-        }
-
-        h1 {
-            margin-top: 0;
-            color: var(--green);
-        }
-
-        .card {
-            padding: 26px;
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-        }
-
-        .card p {
-            margin: 0 0 16px;
-            color: #333;
-            font-size: 1.05rem;
-            line-height: 1.65;
-        }
-
-        .card p:last-child {
-            margin-bottom: 0;
-        }
-
-        .accent {
-            color: var(--green-dark);
-            font-weight: 700;
-        }
-
-        .back {
+        .brand-mark {
             display: inline-block;
-            margin-top: 20px;
-            padding: 10px 16px;
-            color: #fff;
-            background: var(--green);
-            border-radius: 4px;
-            text-decoration: none;
-            transition: background 0.2s;
+            width: 10px;
+            height: 10px;
+            margin-right: 8px;
+            background: var(--brand);
+            border-radius: 2px;
         }
 
-        .back:hover {
-            background: var(--green-dark);
+        .page-enter {
+            animation: page-enter 0.25s ease-out;
+        }
+
+        @keyframes page-enter {
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .page-enter {
+                animation: none;
+            }
         }
     </style>
 </head>
 <body>
-    <header>
-        <a class="brand" href="/">Травакос</a>
-        <a href="/">На главную</a>
-    </header>
+    <nav class="navbar bg-white border-bottom">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <span class="brand-mark"></span>Травакос
+            </a>
+            <a class="btn btn-sm btn-outline-success" href="/">На главную</a>
+        </div>
+    </nav>
 
-    <main>
-        <h1>О проекте</h1>
+    <main class="container py-4 py-lg-5 page-enter">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h1 class="h3 fw-semibold mb-3">О проекте</h1>
 
-        <section class="card">
-            <p>
-                <span class="accent">Травакос</span> — это сервис, который объединяет клиентов,
-                которым нужно избавиться от травы на участке, и мастеров с подходящим
-                оборудованием. Клиент отмечает зону покоса на карте, при необходимости
-                исключает из неё объекты, указывает удобное время, тип покоса и высоту
-                травы. После этого сервис рассчитывает стоимость, и клиент может
-                опубликовать заказ.
-            </p>
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <p class="mb-3">
+                            <span class="fw-semibold text-success">Травакос</span> — сервис,
+                            который объединяет клиентов, которым нужно избавиться от травы
+                            на участке, и мастеров с подходящим оборудованием. Клиент
+                            отмечает зону покоса на карте, при необходимости исключает
+                            из неё объекты, указывает удобное время, тип покоса и высоту
+                            травы. После этого сервис рассчитывает стоимость, и клиент
+                            может опубликовать заказ.
+                        </p>
 
-            <p>
-                Мастер видит доступные заказы, принимает их в работу и отмечает этапы
-                выполнения. После завершения заказа клиент оплачивает работу и может
-                оставить отзыв. Администратор следит за пользователями и заказами через
-                панель управления.
-            </p>
-        </section>
+                        <p class="mb-0">
+                            Мастер видит доступные заказы, принимает их в работу и отмечает
+                            этапы выполнения. После завершения заказа клиент оплачивает
+                            работу и может оставить отзыв. Администратор следит за
+                            пользователями и заказами через панель управления.
+                        </p>
+                    </div>
+                </div>
 
-        <a class="back" href="/">Вернуться на главную</a>
+                <a class="btn btn-success mt-4" href="/">Вернуться на главную</a>
+            </div>
+        </div>
     </main>
 </body>
 </html>
