@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Помощь — Травакос</title>
+    <style>
+        :root {
+            --green: #198754;
+            --green-dark: #146c43;
+            --green-soft: #e8f3ed;
+            --border: #e5e5e5;
+            --text: #222;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: var(--text);
+            background: #f7f8f6;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 8%;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header a {
+            color: var(--green);
+            text-decoration: none;
+        }
+
+        .brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: var(--green);
+        }
+
+        .card {
+            padding: 26px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .card p {
+            margin: 0 0 16px;
+            color: #333;
+            font-size: 1.05rem;
+            line-height: 1.65;
+        }
+
+        .card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .accent {
+            color: var(--green-dark);
+            font-weight: 700;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 16px;
+            color: #fff;
+            background: var(--green);
+            border-radius: 4px;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .back:hover {
+            background: var(--green-dark);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a class="brand" href="/">Травакос</a>
+        <a href="/">На главную</a>
+    </header>
+
+    <main>
+        <h1>О проекте</h1>
+
+        <section class="card">
+            <p>
+                <span class="accent">Травакос</span> — это сервис, который объединяет клиентов,
+                которым нужно избавиться от травы на участке, и мастеров с подходящим
+                оборудованием. Клиент отмечает зону покоса на карте, при необходимости
+                исключает из неё объекты, указывает удобное время, тип покоса и высоту
+                травы. После этого сервис рассчитывает стоимость, и клиент может
+                опубликовать заказ.
+            </p>
+
+            <p>
+                Мастер видит доступные заказы, принимает их в работу и отмечает этапы
+                выполнения. После завершения заказа клиент оплачивает работу и может
+                оставить отзыв. Администратор следит за пользователями и заказами через
+                панель управления.
+            </p>
+        </section>
+
+        <a class="back" href="/">Вернуться на главную</a>
+    </main>
+</body>
+</html>
