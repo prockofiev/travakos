@@ -307,7 +307,12 @@ func (h *OrderHandler) Patch(w http.ResponseWriter, r *http.Request) {
 
 	price := calculateOrderPrice(square, input.MowingType, input.GrassHeight, input.GrassCollection)
 
-	if err := h.orders.UpdateOrder(r.Context(), orderID, input, square, price); err != nil {
+	newStatus := order.Status
+	if role == 1 {
+		newStatus = repository.StatusProcessing
+	}
+
+	if err := h.orders.UpdateOrder(r.Context(), orderID, input, square, price, newStatus); err != nil {
 		if errors.Is(err, repository.ErrOrderNotFound) {
 			http.Error(w, "Заказ не найден", http.StatusNotFound)
 			return
@@ -321,6 +326,7 @@ func (h *OrderHandler) Patch(w http.ResponseWriter, r *http.Request) {
 		"order_id": orderID,
 		"price":    price,
 		"square":   square,
+		"status":   newStatus,
 		"message":  "Заказ обновлён",
 	})
 }

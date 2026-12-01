@@ -298,6 +298,10 @@
                             Границы зоны покоса и исключённые объекты на этой странице не редактируются.
                         </div>
 
+                        <div id="editStatusHint" class="alert alert-light border small mt-2 mb-0" hidden>
+                            После сохранения заказ перейдёт в статус «В обработке» и будет ждать публикации администратором.
+                        </div>
+
                         <div id="editError" class="alert alert-danger mt-3" hidden></div>
 
                         <div class="d-flex flex-wrap gap-2 mt-4">
@@ -888,6 +892,11 @@
             if (!canEditOrder()) return;
 
             document.getElementById('editPanel').hidden = false;
+            document.getElementById('editStatusHint').hidden = !(
+                currentRole === 1 &&
+                currentOrder &&
+                currentOrder.status === 2
+            );
             document.getElementById('editPanel').scrollIntoView({
                 behavior: 'smooth',
                 block: 'start'
@@ -902,6 +911,7 @@
         async function saveEditForm(event) {
             event.preventDefault();
 
+            const previousStatus = currentOrder ? currentOrder.status : null;
             const streetAddress = document.getElementById('editStreetAddress').value.trim();
             const execStart = document.getElementById('editExecStart').value;
             const execEnd = document.getElementById('editExecEnd').value;
@@ -946,7 +956,12 @@
 
                 hideEditForm();
                 await loadOrder();
-                showMessage('Заказ обновлён.', false);
+                showMessage(
+                    currentRole === 1 && previousStatus === 2
+                        ? 'Заказ обновлён и отправлен на проверку администратору.'
+                        : 'Заказ обновлён.',
+                    false
+                );
             } catch (error) {
                 showFormError('editError', error.message || 'Не удалось сохранить заказ.');
             }

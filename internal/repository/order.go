@@ -197,7 +197,7 @@ func (r *OrderRepository) CreateOrder(ctx context.Context, clientID int64, input
 	return orderID, nil
 }
 
-func (r *OrderRepository) UpdateOrder(ctx context.Context, orderID int64, input CreateOrderInput, square, price float64) error {
+func (r *OrderRepository) UpdateOrder(ctx context.Context, orderID int64, input CreateOrderInput, square, price float64, status int16) error {
 	pointsJSON, err := json.Marshal(input.Points)
 	if err != nil {
 		return fmt.Errorf("Ошибка сериализации точек заказа: %w", err)
@@ -228,8 +228,9 @@ func (r *OrderRepository) UpdateOrder(ctx context.Context, orderID int64, input 
 		    grass_height = $9,
 		    grass_collection = $10,
 		    exec_start = $11,
-		    exec_end = $12
-		WHERE order_id = $13
+		    exec_end = $12,
+		    status = $13
+		WHERE order_id = $14
 	`,
 		input.Region,
 		input.City,
@@ -243,6 +244,7 @@ func (r *OrderRepository) UpdateOrder(ctx context.Context, orderID int64, input 
 		input.GrassCollection,
 		input.ExecStart,
 		input.ExecEnd,
+		status,
 		orderID,
 	)
 	if err != nil {
