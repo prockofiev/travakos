@@ -274,9 +274,17 @@
         </section>
 
         <section id="adminPage" hidden>
-            <div class="mb-4">
-                <h1 class="h3 fw-semibold mb-1">Панель администратора</h1>
-                <p class="text-secondary mb-0">Все заказы и пользователи сервиса.</p>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <h1 class="h3 fw-semibold mb-1">Панель администратора</h1>
+                    <p class="text-secondary mb-0">Все заказы и пользователи сервиса.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-success" href="/orders/create">Создать заказ</a>
+                    <button id="createUserButton" class="btn btn-outline-success" type="button">
+                        Добавить пользователя
+                    </button>
+                </div>
             </div>
 
             <div id="adminMessage" class="alert alert-success" role="status" hidden></div>
@@ -296,6 +304,84 @@
             </div>
         </section>
     </main>
+
+    <div class="modal fade" id="createUserModal" tabindex="-1" aria-labelledby="createUserModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="createUserModalLabel">Новый пользователь</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div id="createUserError" class="alert alert-danger" hidden></div>
+
+                    <form id="createUserForm">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="createUserRole" class="form-label">Роль</label>
+                                <select id="createUserRole" class="form-select" required>
+                                    <option value="1">Клиент</option>
+                                    <option value="2">Мастер</option>
+                                    <option value="3">Администратор</option>
+                                </select>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label for="createUserLastName" class="form-label">Фамилия</label>
+                                <input id="createUserLastName" class="form-control" required>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label for="createUserFirstName" class="form-label">Имя</label>
+                                <input id="createUserFirstName" class="form-control" required>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="createUserMiddleName" class="form-label">
+                                    Отчество
+                                    <span class="text-secondary fw-normal">(необязательно)</span>
+                                </label>
+                                <input id="createUserMiddleName" class="form-control">
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label for="createUserPhone" class="form-label">Телефон</label>
+                                <input
+                                    id="createUserPhone"
+                                    type="tel"
+                                    class="form-control"
+                                    minlength="11"
+                                    maxlength="11"
+                                    placeholder="89991234567"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label for="createUserEmail" class="form-label">Email</label>
+                                <input id="createUserEmail" type="email" class="form-control" required>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="createUserPassword" class="form-label">Пароль</label>
+                                <input id="createUserPassword" type="password" class="form-control" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        Отмена
+                    </button>
+                    <button type="submit" form="createUserForm" class="btn btn-success">
+                        Создать
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -341,6 +427,7 @@
 
         let currentRole = null;
         let currentUserID = null;
+        let createUserModal = null;
 
         function parseToken(token) {
             try {
@@ -462,6 +549,57 @@
                     element.textContent = '';
                 }
             });
+        }
+
+        function showCreateUserError(text) {
+            const element = document.getElementById('createUserError');
+            element.textContent = text || '';
+            element.hidden = !text;
+        }
+
+        function openCreateUserModal() {
+            document.getElementById('createUserForm').reset();
+            showCreateUserError('');
+            createUserModal = bootstrap.Modal.getOrCreateInstance(
+                document.getElementById('createUserModal')
+            );
+            createUserModal.show();
+        }
+
+        async function submitCreateUser(event) {
+            event.preventDefault();
+            showCreateUserError('');
+
+            const payload = {
+                role: Number(document.getElementById('createUserRole').value),
+                last_name: document.getElementById('createUserLastName').value.trim(),
+                first_name: document.getElementById('createUserFirstName').value.trim(),
+                middle_name: document.getElementById('createUserMiddleName').value.trim(),
+                phone: document.getElementById('createUserPhone').value.trim(),
+                email: document.getElementById('createUserEmail').value.trim(),
+                password: document.getElementById('createUserPassword').value
+            };
+
+            try {
+                const response = await fetchWithAuth('/users', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(await responseError(response));
+                }
+
+                createUserModal.hide();
+                document.getElementById('createUserForm').reset();
+                await loadAdminData();
+                showRoleMessage('Пользователь создан', false);
+            } catch (error) {
+                showCreateUserError(error.message || 'Не удалось создать пользователя.');
+            }
         }
 
         async function showHomePage() {
@@ -765,6 +903,16 @@
                     ));
                 }
             } else if (role === 'admin') {
+                if (order.status === 1) {
+                    actions.push(makeActionButton(
+                        'Опубликовать',
+                        '/orders/' + orderID + '/publish',
+                        'POST',
+                        null,
+                        'Заказ опубликован'
+                    ));
+                }
+
                 actions.push(makeLink('Изменить', viewURL + '?edit=1'));
                 actions.push(makeActionButton(
                     'Удалить',
@@ -936,6 +1084,9 @@
             document.getElementById('authMessage').hidden = false;
             showGuestPage();
         });
+
+        document.getElementById('createUserButton').addEventListener('click', openCreateUserModal);
+        document.getElementById('createUserForm').addEventListener('submit', submitCreateUser);
 
         document.getElementById('logoutButton').addEventListener('click', function () {
             clearAuthentication();
