@@ -432,6 +432,13 @@
                             <h2>Где и когда косить</h2>
 
                             <div class="row g-3">
+                                <div id="adminClientBlock" class="col-12" hidden>
+                                    <label class="form-label" for="adminClientSelect">Клиент</label>
+                                    <select id="adminClientSelect" class="form-select" required>
+                                        <option value="" selected disabled>Выберите клиента</option>
+                                    </select>
+                                </div>
+
                                 <div class="col-12">
                                     <div id="detectedRegionCity" class="detected-address">
                                         Регион и город определятся автоматически по выделенной зоне.
@@ -695,6 +702,7 @@
         let currentStep = 1;
         let calculatedPrice = null;
         let priceRequestId = 0;
+        let currentRole = null;
 
         function parseToken(token) {
             try {
@@ -789,16 +797,60 @@
                 claims = accessToken ? parseToken(accessToken) : null;
             }
 
-            if (!claims || claims.role !== 1) {
+            if (!claims || (claims.role !== 1 && claims.role !== 3)) {
                 window.location.replace('/');
                 return;
             }
+
+            currentRole = claims.role;
 
             initMap();
             initOrderModal();
             wireEvents();
             setMinDateTime();
+
+            if (currentRole === 3) {
+                await loadAdminClients();
+            }
+
             render();
+        }
+
+        async function loadAdminClients() {
+            const block = document.getElementById('adminClientBlock');
+            const select = document.getElementById('adminClientSelect');
+
+            block.hidden = false;
+
+            const response = await fetchWithAuth('/users');
+            if (!response.ok) {
+                showToast('Не удалось загрузить список клиентов.', true);
+                return;
+            }
+
+            const users = await response.json();
+
+            select.replaceChildren();
+
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = 'Выберите клиента';
+            placeholder.disabled = true;
+            placeholder.selected = true;
+            select.append(placeholder);
+
+            users.filter(function (user) {
+                return user.role === 1;
+            }).forEach(function (user) {
+                const option = document.createElement('option');
+                option.value = String(user.user_id);
+                option.textContent = [
+                    user.last_name,
+                    user.first_name,
+                    user.middle_name
+                ].filter(Boolean).join(' ') + ' · ' + user.email;
+                select.append(option);
+            });
         }
 
         function initMap() {
@@ -1427,7 +1479,7 @@
             const data = new FormData(form);
             const square = effectiveArea();
 
-            return {
+            const payload = {
                 region: String(data.get('region') || '').trim(),
                 city: String(data.get('city') || '').trim(),
                 street_address: String(data.get('street_address') || '').trim(),
@@ -1458,6 +1510,12 @@
 
                 square: Number(square.toFixed(2))
             };
+
+            if (currentRole === 3) {
+                payload.client_id = Number(document.getElementById('adminClientSelect').value);
+            }
+
+            return payload;
         }
 
         function toISOStringOrNull(value) {
@@ -1467,6 +1525,16 @@
 
         function validateStep1() {
             const form = document.getElementById('orderForm');
+
+            if (currentRole === 3) {
+                const clientSelect = document.getElementById('adminClientSelect');
+
+                if (!clientSelect.value) {
+                    showFormError('Выберите клиента.');
+                    clientSelect.focus();
+                    return false;
+                }
+            }
 
             const required = [
                 ['street_address', 'Укажите улицу и дом.'],
