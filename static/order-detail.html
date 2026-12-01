@@ -741,13 +741,10 @@
 
             if (currentRole === 1 && order.client_id === currentUserID) {
                 if (order.status === 1) {
-                    panel.append(actionButton(
-                        'Опубликовать',
-                        '/orders/' + order.order_id + '/publish',
-                        'POST',
-                        null,
-                        'Заказ опубликован'
-                    ));
+                    const hint = document.createElement('div');
+                    hint.className = 'w-100 small text-secondary';
+                    hint.textContent = 'Заказ ожидает публикации администратором.';
+                    panel.append(hint);
                 }
 
                 if (canEditOrder()) {

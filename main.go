@@ -82,7 +82,7 @@ func main() {
 	http.HandleFunc("GET /orders/{id}", middleware.RequireRole(1, 2, 3)(orderHandler.GetOrderByID))
 	http.HandleFunc("PATCH /orders/{id}", middleware.RequireRole(1, 3)(orderHandler.Patch))
 	http.HandleFunc("DELETE /orders/{id}", middleware.RequireRole(1, 3)(orderHandler.DeleteOrderByID))
-	http.HandleFunc("POST /orders/{id}/publish", middleware.RequireRole(1, 3)(orderHandler.Publish))
+	http.HandleFunc("POST /orders/{id}/publish", middleware.RequireRole(3)(orderHandler.Publish))
 	http.HandleFunc("POST /orders/{id}/accept", middleware.RequireRole(2)(orderHandler.Accept))
 	http.HandleFunc("POST /orders/{id}/start", middleware.RequireRole(2)(orderHandler.Start))
 	http.HandleFunc("POST /orders/{id}/complete", middleware.RequireRole(2)(orderHandler.Complete))

@@ -629,10 +629,10 @@
 
                             <div id="priceError" class="alert alert-danger" hidden></div>
 
-                            <p class="text-muted mb-0">
+                            <p id="publishHint" class="text-secondary mb-0">
                                 Стоимость рассчитана по площади зоны, типу покоса,
-                                высоте травы и сбору. После публикации заказ станет
-                                доступен мастерам.
+                                высоте травы и сбору. После проверки администратором
+                                заказ станет доступен мастерам.
                             </p>
                         </div>
                     </form>
@@ -803,6 +803,16 @@
             }
 
             currentRole = claims.role;
+
+            if (currentRole === 3) {
+                document.getElementById('publishBtn').textContent = 'Создать и опубликовать';
+                document.getElementById('publishHint').textContent =
+                    'Стоимость рассчитана по площади зоны, типу покоса, высоте травы и сбору. После публикации заказ станет доступен мастерам.';
+            } else {
+                document.getElementById('publishBtn').textContent = 'Отправить на проверку';
+                document.getElementById('publishHint').textContent =
+                    'Стоимость рассчитана по площади зоны, типу покоса, высоте травы и сбору. После проверки администратором заказ станет доступен мастерам.';
+            }
 
             initMap();
             initOrderModal();
@@ -1692,7 +1702,7 @@
 
             const publishBtn = document.getElementById('publishBtn');
             publishBtn.disabled = true;
-            publishBtn.textContent = 'Публикация...';
+            publishBtn.textContent = currentRole === 3 ? 'Публикация...' : 'Отправка...';
             showFormError('');
 
             try {
@@ -1718,25 +1728,34 @@
                     throw new Error('Сервер не вернул номер созданного заказа.');
                 }
 
-                const publishResponse = await fetchWithAuth(API.publish(orderId), {
-                    method: 'POST'
-                });
+                if (currentRole === 3) {
+                    const publishResponse = await fetchWithAuth(API.publish(orderId), {
+                        method: 'POST'
+                    });
 
-                if (!publishResponse.ok) {
-                    throw new Error(await responseError(publishResponse));
+                    if (!publishResponse.ok) {
+                        throw new Error(await responseError(publishResponse));
+                    }
                 }
 
                 orderModal.hide();
-                showToast('Заказ опубликован. Переходим на главную...', false);
+                showToast(
+                    currentRole === 3
+                        ? 'Заказ создан и опубликован. Переходим на главную...'
+                        : 'Заказ отправлен на проверку администратору. Переходим на главную...',
+                    false
+                );
 
                 window.setTimeout(function () {
                     window.location.href = '/';
                 }, 1200);
             } catch (error) {
-                showFormError(error.message || 'Не удалось опубликовать заказ.');
+                showFormError(error.message || 'Не удалось создать заказ.');
                 publishBtn.disabled = false;
             } finally {
-                publishBtn.textContent = 'Опубликовать заказ';
+                publishBtn.textContent = currentRole === 3
+                    ? 'Создать и опубликовать'
+                    : 'Отправить на проверку';
             }
         }
 

@@ -763,6 +763,13 @@
                 title.append(createPaymentBadge(order.payment_status));
             }
 
+            if (role === 'client' && order.status === 1) {
+                const hint = document.createElement('span');
+                hint.className = 'small text-secondary';
+                hint.textContent = 'ожидает публикации';
+                title.append(hint);
+            }
+
             const address = document.createElement('p');
             address.className = 'mb-2';
             address.textContent = [
@@ -837,16 +844,6 @@
             actions.push(makeLink('Просмотр', viewURL));
 
             if (role === 'client') {
-                if (order.status === 1) {
-                    actions.push(makeActionButton(
-                        'Опубликовать',
-                        '/orders/' + orderID + '/publish',
-                        'POST',
-                        null,
-                        'Заказ опубликован'
-                    ));
-                }
-
                 if (order.status === 1 || order.status === 2) {
                     actions.push(makeLink('Изменить', viewURL + '?edit=1'));
                     actions.push(makeActionButton(
