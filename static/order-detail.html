@@ -808,6 +808,16 @@
                     ));
                 }
             } else if (currentRole === 3) {
+                if (order.status === 1) {
+                    panel.append(actionButton(
+                        'Опубликовать',
+                        '/orders/' + order.order_id + '/publish',
+                        'POST',
+                        null,
+                        'Заказ опубликован'
+                    ));
+                }
+
                 if (canEditOrder()) {
                     panel.append(actionButton('Изменить', null, null, null, null, function () {
                         showEditForm();
