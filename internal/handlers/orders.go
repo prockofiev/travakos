@@ -27,11 +27,13 @@ const (
 
 type OrderHandler struct {
 	orders *repository.OrderRepository
+	users  *repository.UserRepository
 }
 
-func NewOrderHandler(orders *repository.OrderRepository) *OrderHandler {
+func NewOrderHandler(orders *repository.OrderRepository, users *repository.UserRepository) *OrderHandler {
 	return &OrderHandler{
 		orders: orders,
+		users:  users,
 	}
 }
 
@@ -55,6 +57,7 @@ type CreateOrderRequest struct {
 	MowingType      int16                   `json:"mowing_type"`
 	GrassHeight     int16                   `json:"grass_height"`
 	GrassCollection bool                    `json:"grass_collection"`
+	ClientID        *int64                  `json:"client_id"`
 }
 
 type UpdateOrderRequest struct {
@@ -105,8 +108,8 @@ func (h *OrderHandler) CalculatePrice(w http.ResponseWriter, r *http.Request) {
 
 func (h *OrderHandler) Create(w http.ResponseWriter, r *http.Request) {
 	clientID, role := getAuth(r)
-	if role != 1 {
-		http.Error(w, "Создавать заказы может только клиент", http.StatusForbidden)
+	if role != 1 && role != 3 {
+		http.Error(w, "Создавать заказы может только клиент или администратор", http.StatusForbidden)
 		return
 	}
 
@@ -115,6 +118,26 @@ func (h *OrderHandler) Create(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "Некорректный JSON", http.StatusBadRequest)
 		return
+	}
+
+	if role == 3 {
+		if req.ClientID == nil || *req.ClientID <= 0 {
+			http.Error(w, "Укажите клиента для заказа", http.StatusBadRequest)
+			return
+		}
+
+		client, err := h.users.GetUserByID(r.Context(), int(*req.ClientID))
+		if err != nil {
+			http.Error(w, "Клиент не найден", http.StatusBadRequest)
+			return
+		}
+
+		if client.Role != 1 {
+			http.Error(w, "Выбранный пользователь не является клиентом", http.StatusBadRequest)
+			return
+		}
+
+		clientID = *req.ClientID
 	}
 
 	input := repository.CreateOrderInput{
@@ -427,9 +450,9 @@ func (h *OrderHandler) Publish(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, _ := getAuth(r)
+	userID, role := getAuth(r)
 
-	if err := h.orders.PublishOrder(r.Context(), orderID, userID); err != nil {
+	if err := h.orders.PublishOrder(r.Context(), orderID, userID, role == 3); err != nil {
 		if errors.Is(err, repository.ErrOrderStatusConflict) {
 			http.Error(w, "Заказ не найден или уже опубликован", http.StatusConflict)
 			return

@@ -437,14 +437,27 @@ func (r *OrderRepository) getExclusionZones(ctx context.Context, orderID int64) 
 	return zones, nil
 }
 
-func (r *OrderRepository) PublishOrder(ctx context.Context, orderID, clientID int64) error {
-	tag, err := r.db.Exec(ctx, `
+func (r *OrderRepository) PublishOrder(ctx context.Context, orderID, clientID int64, isAdmin bool) error {
+	query := `
 		UPDATE orders
 		SET status = $1
 		WHERE order_id = $2
 		  AND client_id = $3
 		  AND status = $4
-	`, StatusPublished, orderID, clientID, StatusProcessing)
+	`
+	args := []any{StatusPublished, orderID, clientID, StatusProcessing}
+
+	if isAdmin {
+		query = `
+			UPDATE orders
+			SET status = $1
+			WHERE order_id = $2
+			  AND status = $3
+		`
+		args = []any{StatusPublished, orderID, StatusProcessing}
+	}
+
+	tag, err := r.db.Exec(ctx, query, args...)
 	if err != nil {
 		return fmt.Errorf("Ошибка публикации заказа: %w", err)
 	}
