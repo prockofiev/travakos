@@ -2,6 +2,32 @@
 
 ### Сайт сервиса, объединяющего людей, желающих побороть траву на участке, с людьми имеющими необходимое оборудование и способными выполнить поставленную клиентом задачу. 
 
+# Использование
+
+Клонируйте репозиторий
+```bash
+git clone https://github.com/prockofiev/travakos.git
+cd travakos
+```
+Создайте/скопируйте .env файл, содержащий пароли и конфигурацию БД.
+``` bash
+cp example.env .env
+```
+Поднимите базу данных Postgres в Docker-контейнере.
+```bash
+docker-compose up -d
+```
+Примините миграции для БД.
+```bash
+go run -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest -path ./migrations -database "postgres://{USER}:{PASSWORD}@localhost:5432/{DB_NAME}?sslmode=disable" up
+```
+Запустите main.go
+```bash
+go run main.go
+```
+
+# Разработка проекта
+
 #
 
 Бизнес-праваила:
