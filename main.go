@@ -78,7 +78,7 @@ func main() {
 
 	http.HandleFunc("POST /orders/calculate", middleware.RequireRole(1, 3)(orderHandler.CalculatePrice))
 	http.HandleFunc("GET /orders", middleware.RequireRole(1, 2, 3)(orderHandler.GetOrders))
-	http.HandleFunc("POST /orders", middleware.RequireRole(1, 3)(orderHandler.Create))
+	http.HandleFunc("POST /orders", middleware.RequireRole(1)(orderHandler.Create))
 	http.HandleFunc("GET /orders/{id}", middleware.RequireRole(1, 2, 3)(orderHandler.GetOrderByID))
 	http.HandleFunc("PATCH /orders/{id}", middleware.RequireRole(1, 3)(orderHandler.Patch))
 	http.HandleFunc("DELETE /orders/{id}", middleware.RequireRole(1, 3)(orderHandler.DeleteOrderByID))
@@ -95,9 +95,9 @@ func main() {
 	http.HandleFunc("PATCH /reviews/{review_id}", middleware.RequireRole(1, 3)(reviewHandler.Patch))
 	http.HandleFunc("DELETE /reviews/{review_id}", middleware.RequireRole(1, 3)(reviewHandler.Delete))
 
-	http.HandleFunc("GET /orders/create", func(w http.ResponseWriter, r *http.Request) {
+	http.HandleFunc("GET /orders/create", middleware.RequireRole(1)(func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "./static/order-create.html")
-	})
+	}))
 
 	http.HandleFunc("GET /orders/{id}/view", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "./static/order-detail.html")

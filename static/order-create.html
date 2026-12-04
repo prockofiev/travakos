@@ -432,13 +432,6 @@
                             <h2>Где и когда косить</h2>
 
                             <div class="row g-3">
-                                <div id="adminClientBlock" class="col-12" hidden>
-                                    <label class="form-label" for="adminClientSelect">Клиент</label>
-                                    <select id="adminClientSelect" class="form-select" required>
-                                        <option value="" selected disabled>Выберите клиента</option>
-                                    </select>
-                                </div>
-
                                 <div class="col-12">
                                     <div id="detectedRegionCity" class="detected-address">
                                         Регион и город определятся автоматически по выделенной зоне.
@@ -797,70 +790,22 @@
                 claims = accessToken ? parseToken(accessToken) : null;
             }
 
-            if (!claims || (claims.role !== 1 && claims.role !== 3)) {
+            if (!claims || (claims.role !== 1)) {
                 window.location.replace('/');
                 return;
             }
 
             currentRole = claims.role;
 
-            if (currentRole === 3) {
-                document.getElementById('publishBtn').textContent = 'Создать и опубликовать';
-                document.getElementById('publishHint').textContent =
-                    'Стоимость рассчитана по площади зоны, типу покоса, высоте травы и сбору. После публикации заказ станет доступен мастерам.';
-            } else {
-                document.getElementById('publishBtn').textContent = 'Отправить на проверку';
-                document.getElementById('publishHint').textContent =
-                    'Стоимость рассчитана по площади зоны, типу покоса, высоте травы и сбору. После проверки администратором заказ станет доступен мастерам.';
-            }
+            document.getElementById('publishBtn').textContent = 'Отправить на проверку';
+            document.getElementById('publishHint').textContent = 'Стоимость рассчитана по площади зоны, типу покоса, высоте травы и сбору. После проверки администратором заказ станет доступен мастерам.';
 
             initMap();
             initOrderModal();
             wireEvents();
             setMinDateTime();
 
-            if (currentRole === 3) {
-                await loadAdminClients();
-            }
-
             render();
-        }
-
-        async function loadAdminClients() {
-            const block = document.getElementById('adminClientBlock');
-            const select = document.getElementById('adminClientSelect');
-
-            block.hidden = false;
-
-            const response = await fetchWithAuth('/users');
-            if (!response.ok) {
-                showToast('Не удалось загрузить список клиентов.', true);
-                return;
-            }
-
-            const users = await response.json();
-
-            select.replaceChildren();
-
-            const placeholder = document.createElement('option');
-            placeholder.value = '';
-            placeholder.textContent = 'Выберите клиента';
-            placeholder.disabled = true;
-            placeholder.selected = true;
-            select.append(placeholder);
-
-            users.filter(function (user) {
-                return user.role === 1;
-            }).forEach(function (user) {
-                const option = document.createElement('option');
-                option.value = String(user.user_id);
-                option.textContent = [
-                    user.last_name,
-                    user.first_name,
-                    user.middle_name
-                ].filter(Boolean).join(' ') + ' · ' + user.email;
-                select.append(option);
-            });
         }
 
         function initMap() {
@@ -1521,10 +1466,6 @@
                 square: Number(square.toFixed(2))
             };
 
-            if (currentRole === 3) {
-                payload.client_id = Number(document.getElementById('adminClientSelect').value);
-            }
-
             return payload;
         }
 
@@ -1535,16 +1476,6 @@
 
         function validateStep1() {
             const form = document.getElementById('orderForm');
-
-            if (currentRole === 3) {
-                const clientSelect = document.getElementById('adminClientSelect');
-
-                if (!clientSelect.value) {
-                    showFormError('Выберите клиента.');
-                    clientSelect.focus();
-                    return false;
-                }
-            }
 
             const required = [
                 ['street_address', 'Укажите улицу и дом.'],
@@ -1702,7 +1633,7 @@
 
             const publishBtn = document.getElementById('publishBtn');
             publishBtn.disabled = true;
-            publishBtn.textContent = currentRole === 3 ? 'Публикация...' : 'Отправка...';
+            publishBtn.textContent = 'Отправка...';
             showFormError('');
 
             try {
@@ -1728,23 +1659,8 @@
                     throw new Error('Сервер не вернул номер созданного заказа.');
                 }
 
-                if (currentRole === 3) {
-                    const publishResponse = await fetchWithAuth(API.publish(orderId), {
-                        method: 'POST'
-                    });
-
-                    if (!publishResponse.ok) {
-                        throw new Error(await responseError(publishResponse));
-                    }
-                }
-
                 orderModal.hide();
-                showToast(
-                    currentRole === 3
-                        ? 'Заказ создан и опубликован. Переходим на главную...'
-                        : 'Заказ отправлен на проверку администратору. Переходим на главную...',
-                    false
-                );
+                showToast('Заказ отправлен на проверку администратору. Переходим на главную...', false);
 
                 window.setTimeout(function () {
                     window.location.href = '/';
@@ -1753,9 +1669,7 @@
                 showFormError(error.message || 'Не удалось создать заказ.');
                 publishBtn.disabled = false;
             } finally {
-                publishBtn.textContent = currentRole === 3
-                    ? 'Создать и опубликовать'
-                    : 'Отправить на проверку';
+                publishBtn.textContent = 'Отправить на проверку';
             }
         }
 
