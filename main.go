@@ -14,40 +14,31 @@ import (
 )
 
 func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
 	if err := godotenv.Load(); err != nil {
 		fmt.Println("Файл .env не найден, используются системные переменные")
 	}
 
-	dbURL := os.Getenv("DATABASE_URL")
-	if dbURL == "" {
-		fmt.Println("Не задана переменная DATABASE_URL")
-		return
-	}
-
-	pool, err := database.Connect(context.Background(), dbURL)
+	db := database.DB{}
+	defer db.Close()
+	err := db.Init(context.Background())
 
 	if err != nil {
-		fmt.Println("Ошибка подключения к БД:", err)
-		return
+		return fmt.Errorf("Ошибка подключения к БД: %w", err)
 	}
 
-	defer pool.Close()
-
-	fmt.Println("Подключение к PostgreSQL успешно!")
-
-	if err := database.Migrate(context.Background(), dbURL); err != nil {
-		fmt.Println("Ошибка миграции БД:", err)
-		return
-	}
-
-	fmt.Println("Миграции базы данных применены!")
-
-	userRepository := repository.NewUserRepository(pool)
+	userRepository := repository.NewUserRepository(db.Pool)
 	userHandler := handlers.NewUserHandler(userRepository)
 	authHandler := handlers.NewAuthHandler(userRepository)
-	orderRepository := repository.NewOrderRepository(pool)
+	orderRepository := repository.NewOrderRepository(db.Pool)
 	orderHandler := handlers.NewOrderHandler(orderRepository, userRepository)
-	reviewRepository := repository.NewReviewRepository(pool)
+	reviewRepository := repository.NewReviewRepository(db.Pool)
 	reviewHandler := handlers.NewReviewHandler(reviewRepository, orderRepository)
 
 	http.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) {
@@ -114,6 +105,8 @@ func main() {
 	if err != nil {
 		fmt.Println("При запуске сервера произошла ошибка:", err)
 	}
+
+	return nil
 }
 
 func home(w http.ResponseWriter, r *http.Request) {
