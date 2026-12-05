@@ -41,26 +41,14 @@ func run() error {
 	reviewRepository := repository.NewReviewRepository(db.Pool)
 	reviewHandler := handlers.NewReviewHandler(reviewRepository, orderRepository)
 
-	http.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "./static/favicon.ico")
-	})
-
 	http.HandleFunc("/", home)
-	http.HandleFunc("GET /account", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "./static/account.html")
-	})
-
-	http.HandleFunc("GET /help", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "./static/help.html")
-	})
-
-	http.HandleFunc("GET /auth/login", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "./static/login.html")
-	})
-
-	http.HandleFunc("GET /auth/register", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "./static/register.html")
-	})
+	http.HandleFunc("GET /favicon.ico", ServeFile("./static/favicon.ico"))
+	http.HandleFunc("GET /account", ServeFile("./static/account.html"))
+	http.HandleFunc("GET /help", ServeFile("./static/help.html"))
+	http.HandleFunc("GET /auth/login", ServeFile("./static/login.html"))
+	http.HandleFunc("GET /auth/register", ServeFile("./static/register.html"))
+	http.HandleFunc("GET /orders/create", ServeFile("./static/order-create.html"))
+	http.HandleFunc("GET /orders/{id}/view", ServeFile("./static/order-detail.html"))
 
 	http.HandleFunc("POST /auth/login", authHandler.Login)
 	http.HandleFunc("POST /auth/register", authHandler.Register)
@@ -93,14 +81,6 @@ func run() error {
 	http.HandleFunc("PATCH /reviews/{review_id}", middleware.RequireRole(1, 3)(reviewHandler.Patch))
 	http.HandleFunc("DELETE /reviews/{review_id}", middleware.RequireRole(1, 3)(reviewHandler.Delete))
 
-	http.HandleFunc("GET /orders/create", middleware.RequireRole(1)(func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "./static/order-create.html")
-	}))
-
-	http.HandleFunc("GET /orders/{id}/view", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "./static/order-detail.html")
-	})
-
 	err = http.ListenAndServe(":8080", nil)
 	if err != nil {
 		fmt.Println("При запуске сервера произошла ошибка:", err)
@@ -122,5 +102,11 @@ func home(w http.ResponseWriter, r *http.Request) {
 
 	} else {
 		http.Error(w, "404 Страница не найдена!", http.StatusNotFound)
+	}
+}
+
+func ServeFile(nameTamplate string) func(w http.ResponseWriter, r *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, nameTamplate)
 	}
 }
