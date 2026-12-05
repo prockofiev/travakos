@@ -108,8 +108,8 @@ func (h *OrderHandler) CalculatePrice(w http.ResponseWriter, r *http.Request) {
 
 func (h *OrderHandler) Create(w http.ResponseWriter, r *http.Request) {
 	clientID, role := getAuth(r)
-	if role != 1 && role != 3 {
-		http.Error(w, "Создавать заказы может только клиент или администратор", http.StatusForbidden)
+	if role != 1 {
+		http.Error(w, "Создавать заказы может только клиент", http.StatusForbidden)
 		return
 	}
 
@@ -118,26 +118,6 @@ func (h *OrderHandler) Create(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "Некорректный JSON", http.StatusBadRequest)
 		return
-	}
-
-	if role == 3 {
-		if req.ClientID == nil || *req.ClientID <= 0 {
-			http.Error(w, "Укажите клиента для заказа", http.StatusBadRequest)
-			return
-		}
-
-		client, err := h.users.GetUserByID(r.Context(), int(*req.ClientID))
-		if err != nil {
-			http.Error(w, "Клиент не найден", http.StatusBadRequest)
-			return
-		}
-
-		if client.Role != 1 {
-			http.Error(w, "Выбранный пользователь не является клиентом", http.StatusBadRequest)
-			return
-		}
-
-		clientID = *req.ClientID
 	}
 
 	input := repository.CreateOrderInput{
@@ -216,7 +196,7 @@ func (h *OrderHandler) Patch(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "Нельзя изменить заказ в текущем статусе", http.StatusConflict)
 			return
 		}
-	} else if role != 3 {
+	} else {
 		http.Error(w, "Недостаточно прав для изменения заказа", http.StatusForbidden)
 		return
 	}
