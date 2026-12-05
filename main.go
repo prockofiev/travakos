@@ -35,6 +35,13 @@ func main() {
 
 	fmt.Println("Подключение к PostgreSQL успешно!")
 
+	if err := database.Migrate(context.Background(), dbURL); err != nil {
+		fmt.Println("Ошибка миграции БД:", err)
+		return
+	}
+
+	fmt.Println("Миграции базы данных применены!")
+
 	userRepository := repository.NewUserRepository(pool)
 	userHandler := handlers.NewUserHandler(userRepository)
 	authHandler := handlers.NewAuthHandler(userRepository)

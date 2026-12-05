@@ -17,11 +17,7 @@ cp example.env .env
 ```bash
 docker-compose up -d
 ```
-Примините миграции для БД.
-```bash
-go run -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest -path ./migrations -database "postgres://{USER}:{PASSWORD}@localhost:5432/{DB_NAME}?sslmode=disable" up
-```
-Запустите main.go
+Запустите main.go. Приложение автоматически применит все новые миграции перед запуском HTTP-сервера.
 ```bash
 go run main.go
 ```
