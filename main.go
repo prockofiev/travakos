@@ -27,9 +27,8 @@ func run() error {
 
 	db := database.DB{}
 	defer db.Close()
-	err := db.Init(context.Background())
 
-	if err != nil {
+	if err := db.Init(context.Background()); err != nil {
 		return fmt.Errorf("Ошибка подключения к БД: %w", err)
 	}
 
@@ -41,14 +40,14 @@ func run() error {
 	reviewRepository := repository.NewReviewRepository(db.Pool)
 	reviewHandler := handlers.NewReviewHandler(reviewRepository, orderRepository)
 
-	http.HandleFunc("/", home)
-	http.HandleFunc("GET /favicon.ico", ServeFile("./static/favicon.ico"))
-	http.HandleFunc("GET /account", ServeFile("./static/account.html"))
-	http.HandleFunc("GET /help", ServeFile("./static/help.html"))
-	http.HandleFunc("GET /auth/login", ServeFile("./static/login.html"))
-	http.HandleFunc("GET /auth/register", ServeFile("./static/register.html"))
-	http.HandleFunc("GET /orders/create", ServeFile("./static/order-create.html"))
-	http.HandleFunc("GET /orders/{id}/view", ServeFile("./static/order-detail.html"))
+	http.HandleFunc("GET /", handlers.Home)
+	http.HandleFunc("GET /favicon.ico", handlers.Favicon)
+	http.HandleFunc("GET /account", handlers.Account)
+	http.HandleFunc("GET /help", handlers.Help)
+	http.HandleFunc("GET /auth/login", handlers.Login)
+	http.HandleFunc("GET /auth/register", handlers.Register)
+	http.HandleFunc("GET /orders/create", handlers.OrderCreate)
+	http.HandleFunc("GET /orders/{id}/view", handlers.OrderDetail)
 
 	http.HandleFunc("POST /auth/login", authHandler.Login)
 	http.HandleFunc("POST /auth/register", authHandler.Register)
@@ -81,32 +80,9 @@ func run() error {
 	http.HandleFunc("PATCH /reviews/{review_id}", middleware.RequireRole(1, 3)(reviewHandler.Patch))
 	http.HandleFunc("DELETE /reviews/{review_id}", middleware.RequireRole(1, 3)(reviewHandler.Delete))
 
-	err = http.ListenAndServe(":8080", nil)
-	if err != nil {
+	if err := http.ListenAndServe(":8080", nil); err != nil {
 		fmt.Println("При запуске сервера произошла ошибка:", err)
 	}
 
 	return nil
-}
-
-func home(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path == "/" {
-
-		if r.Method == http.MethodGet {
-			http.ServeFile(w, r, "./static/home.html")
-			return
-		}
-
-		w.Header().Set("Allow", http.MethodGet)
-		http.Error(w, "Другие методы не доступны!", http.StatusMethodNotAllowed)
-
-	} else {
-		http.Error(w, "404 Страница не найдена!", http.StatusNotFound)
-	}
-}
-
-func ServeFile(nameTamplate string) func(w http.ResponseWriter, r *http.Request) {
-	return func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, nameTamplate)
-	}
 }
