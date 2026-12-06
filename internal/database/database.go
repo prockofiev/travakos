@@ -16,12 +16,14 @@ type DB struct {
 	ctx  context.Context
 }
 
-func (db *DB) Init(ctx context.Context, dbURL string) error {
-	db.ctx = ctx
+func New(ctx context.Context, dbURL string) (DB, error) {
+	db := DB{
+		ctx: ctx,
+	}
 	err := db.Connect(dbURL)
 
 	if err != nil {
-		return fmt.Errorf("Ошибка подключения к БД: %w", err)
+		return db, fmt.Errorf("Ошибка подключения к БД: %w", err)
 	}
 
 	fmt.Println("Подключение к БД выполнено.")
@@ -29,12 +31,12 @@ func (db *DB) Init(ctx context.Context, dbURL string) error {
 	err = db.Migrate(dbURL)
 
 	if err != nil {
-		return fmt.Errorf("Ошибка выполнения миграций: %w", err)
+		return db, fmt.Errorf("Ошибка выполнения миграций: %w", err)
 	}
 
 	fmt.Println("Миграции применены.")
 
-	return nil
+	return db, nil
 }
 
 func (db *DB) Connect(dbURL string) error {

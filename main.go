@@ -26,12 +26,11 @@ func run() error {
 		return fmt.Errorf("Ошибка загрузки конфигурации: %w", err)
 	}
 
-	db := database.DB{}
-	defer db.Close()
-
-	if err := db.Init(context.Background(), cfg.DatabaseURL); err != nil {
+	db, err := database.New(context.Background(), cfg.DatabaseURL)
+	if err != nil {
 		return fmt.Errorf("Ошибка подключения к БД: %w", err)
 	}
+	defer db.Close()
 
 	jwtService, err := auth.NewService(cfg.JWTSecret)
 	if err != nil {
