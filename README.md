@@ -13,13 +13,9 @@ cd travakos
 ``` bash
 cp example.env .env
 ```
-Поднимите базу данных Postgres в Docker-контейнере.
+Запустите проект в Docker-контейнере
 ```bash
-docker-compose up -d
-```
-Запустите main.go. Приложение автоматически применит все новые миграции перед запуском HTTP-сервера.
-```bash
-go run main.go
+docker-compose up --build -d
 ```
 
 # Разработка проекта
