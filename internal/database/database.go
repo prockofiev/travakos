@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
-	"os"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -17,12 +16,7 @@ type DB struct {
 	ctx  context.Context
 }
 
-func (db *DB) Init(ctx context.Context) error {
-	dbURL := os.Getenv("DATABASE_URL")
-	if dbURL == "" {
-		return fmt.Errorf("Не задана переменная DATABASE_URL")
-	}
-
+func (db *DB) Init(ctx context.Context, dbURL string) error {
 	db.ctx = ctx
 	err := db.Connect(dbURL)
 
@@ -84,5 +78,7 @@ func (db *DB) Migrate(dbURL string) error {
 }
 
 func (db *DB) Close() {
-	db.Pool.Close()
+	if db.Pool != nil {
+		db.Pool.Close()
+	}
 }

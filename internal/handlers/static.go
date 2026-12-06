@@ -39,10 +39,14 @@ func PageNotFound404(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(content)
 }
 
-func Favicon(w http.ResponseWriter, r *http.Request)     { ServeFile("./static/favicon.ico") }
-func Account(w http.ResponseWriter, r *http.Request)     { ServeFile("./static/account.html") }
-func Help(w http.ResponseWriter, r *http.Request)        { ServeFile("./static/help.html") }
-func Login(w http.ResponseWriter, r *http.Request)       { ServeFile("./static/login.html") }
-func Register(w http.ResponseWriter, r *http.Request)    { ServeFile("./static/register.html") }
-func OrderCreate(w http.ResponseWriter, r *http.Request) { ServeFile("./static/order-create.html") }
-func OrderDetail(w http.ResponseWriter, r *http.Request) { ServeFile("./static/order-detail.html") }
+func Favicon(w http.ResponseWriter, r *http.Request)  { ServeFile("./static/favicon.ico")(w, r) }
+func Account(w http.ResponseWriter, r *http.Request)  { ServeFile("./static/account.html")(w, r) }
+func Help(w http.ResponseWriter, r *http.Request)     { ServeFile("./static/help.html")(w, r) }
+func Login(w http.ResponseWriter, r *http.Request)    { ServeFile("./static/login.html")(w, r) }
+func Register(w http.ResponseWriter, r *http.Request) { ServeFile("./static/register.html")(w, r) }
+func OrderCreate(w http.ResponseWriter, r *http.Request) {
+	ServeFile("./static/order-create.html")(w, r)
+}
+func OrderDetail(w http.ResponseWriter, r *http.Request) {
+	ServeFile("./static/order-detail.html")(w, r)
+}

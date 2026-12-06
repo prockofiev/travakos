@@ -6,11 +6,10 @@ import (
 	"net/http"
 	"os"
 	"travakos/internal/database"
+	"travakos/internal/environment"
 	"travakos/internal/handlers"
 	"travakos/internal/middleware"
 	"travakos/internal/repository"
-
-	"github.com/joho/godotenv"
 )
 
 func main() {
@@ -21,14 +20,15 @@ func main() {
 }
 
 func run() error {
-	if err := godotenv.Load(); err != nil {
-		fmt.Println("Файл .env не найден, используются системные переменные")
+	cfg, err := environment.New()
+	if err != nil {
+		return fmt.Errorf("Ошибка загрузки конфигурации: %w", err)
 	}
 
 	db := database.DB{}
 	defer db.Close()
 
-	if err := db.Init(context.Background()); err != nil {
+	if err := db.Init(context.Background(), cfg.DatabaseURL); err != nil {
 		return fmt.Errorf("Ошибка подключения к БД: %w", err)
 	}
 
@@ -80,8 +80,8 @@ func run() error {
 	http.HandleFunc("PATCH /reviews/{review_id}", middleware.RequireRole(1, 3)(reviewHandler.Patch))
 	http.HandleFunc("DELETE /reviews/{review_id}", middleware.RequireRole(1, 3)(reviewHandler.Delete))
 
-	if err := http.ListenAndServe(":8080", nil); err != nil {
-		fmt.Println("При запуске сервера произошла ошибка:", err)
+	if err := http.ListenAndServe(":"+cfg.Port, nil); err != nil {
+		return fmt.Errorf("при запуске сервера произошла ошибка: %w", err)
 	}
 
 	return nil
