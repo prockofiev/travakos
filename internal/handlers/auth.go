@@ -11,11 +11,13 @@ import (
 
 type AuthHandler struct {
 	users *repository.UserRepository
+	jwt   *auth.Service
 }
 
-func NewAuthHandler(users *repository.UserRepository) *AuthHandler {
+func NewAuthHandler(users *repository.UserRepository, jwt *auth.Service) *AuthHandler {
 	return &AuthHandler{
 		users: users,
+		jwt:   jwt,
 	}
 }
 
@@ -65,7 +67,7 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	access, refresh, err := auth.GenerateTokens(userID, req.Role)
+	access, refresh, err := h.jwt.GenerateTokens(userID, req.Role)
 
 	if err != nil {
 		http.Error(w, "Ошибка создания токена", http.StatusInternalServerError)
@@ -101,7 +103,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	access, refresh, err := auth.GenerateTokens(user.UserID, user.Role)
+	access, refresh, err := h.jwt.GenerateTokens(user.UserID, user.Role)
 	if err != nil {
 		http.Error(w, "Ошибка генерации токенов", http.StatusInternalServerError)
 		return
@@ -124,13 +126,13 @@ func (h *AuthHandler) Refresh(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	claims, err := auth.ParseToken(req.RefreshToken)
+	claims, err := h.jwt.ParseToken(req.RefreshToken)
 	if err != nil {
 		http.Error(w, "Невалидный или просроченный refresh_token", http.StatusUnauthorized)
 		return
 	}
 
-	access, refresh, err := auth.GenerateTokens(claims.UserID, claims.Role)
+	access, refresh, err := h.jwt.GenerateTokens(claims.UserID, claims.Role)
 	if err != nil {
 		http.Error(w, "Ошибка генерации токенов", http.StatusInternalServerError)
 		return

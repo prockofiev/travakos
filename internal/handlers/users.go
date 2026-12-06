@@ -42,9 +42,7 @@ func UserDataIsValid(user *RegisterRequest) bool {
 func (h *UserHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var newUser RegisterRequest
 
-	err := json.NewDecoder(r.Body).Decode(&newUser)
-
-	if err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&newUser); err != nil {
 		http.Error(w, "Некорректный JSON", http.StatusBadRequest)
 		return
 	}

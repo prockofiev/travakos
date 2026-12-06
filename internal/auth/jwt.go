@@ -2,7 +2,6 @@ package auth
 
 import (
 	"errors"
-	"os"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -14,13 +13,18 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
-func getSecretKey() []byte {
-	return []byte(os.Getenv("JWT_SECRET"))
+type Service struct {
+	secret []byte
 }
 
-func GenerateTokens(userID int64, role int16) (string, string, error) {
-	secret := getSecretKey()
+func NewService(secret string) (*Service, error) {
+	if secret == "" {
+		return nil, errors.New("JWT secret is empty")
+	}
+	return &Service{secret: []byte(secret)}, nil
+}
 
+func (s *Service) GenerateTokens(userID int64, role int16) (string, string, error) {
 	accessClaims := Claims{
 		UserID: userID,
 		Role:   role,
@@ -28,7 +32,7 @@ func GenerateTokens(userID int64, role int16) (string, string, error) {
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(15 * time.Minute)),
 		},
 	}
-	accessToken, err := jwt.NewWithClaims(jwt.SigningMethodHS256, accessClaims).SignedString(secret)
+	accessToken, err := jwt.NewWithClaims(jwt.SigningMethodHS256, accessClaims).SignedString(s.secret)
 	if err != nil {
 		return "", "", err
 	}
@@ -40,7 +44,7 @@ func GenerateTokens(userID int64, role int16) (string, string, error) {
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(7 * 24 * time.Hour)),
 		},
 	}
-	refreshToken, err := jwt.NewWithClaims(jwt.SigningMethodHS256, refreshClaims).SignedString(secret)
+	refreshToken, err := jwt.NewWithClaims(jwt.SigningMethodHS256, refreshClaims).SignedString(s.secret)
 	if err != nil {
 		return "", "", err
 	}
@@ -48,9 +52,9 @@ func GenerateTokens(userID int64, role int16) (string, string, error) {
 	return accessToken, refreshToken, nil
 }
 
-func ParseToken(tokenString string) (*Claims, error) {
+func (s *Service) ParseToken(tokenString string) (*Claims, error) {
 	token, err := jwt.ParseWithClaims(tokenString, &Claims{}, func(token *jwt.Token) (any, error) {
-		return getSecretKey(), nil
+		return s.secret, nil
 	})
 
 	if err != nil {

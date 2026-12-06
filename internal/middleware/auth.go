@@ -13,7 +13,7 @@ const (
 	RoleKey   string = "role"
 )
 
-func RequireRole(allowedRoles ...int16) func(http.HandlerFunc) http.HandlerFunc {
+func RequireRole(jwt *auth.Service, allowedRoles ...int16) func(http.HandlerFunc) http.HandlerFunc {
 	return func(next http.HandlerFunc) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
 			authHeader := r.Header.Get("Authorization")
@@ -23,7 +23,7 @@ func RequireRole(allowedRoles ...int16) func(http.HandlerFunc) http.HandlerFunc 
 			}
 
 			tokenStr := strings.TrimPrefix(authHeader, "Bearer ")
-			claims, err := auth.ParseToken(tokenStr)
+			claims, err := jwt.ParseToken(tokenStr)
 			if err != nil {
 				http.Error(w, "Неверный или просроченный токен", http.StatusUnauthorized)
 				return
